@@ -60,9 +60,12 @@ Change only the permission in `address`. The rest is the same for every app:
 - `trustForwardHeader` passes the `https` scheme and the host to oauth2-proxy, so visitors
   come back to the right page after signing in.
 - `authResponseHeaders` tells the app who is signed in: `X-Auth-Request-User` and
-  `X-Auth-Request-Email` both carry the person's email address. Traefik also deletes
-  these headers from incoming requests, so visitors can't forge them. Only trust them in
-  an app that the `NetworkPolicy` below protects.
+  `X-Auth-Request-Email` both carry the person's email address. Trust these identity
+  headers only on requests that passed through the ForwardAuth Middleware, where Traefik
+  removes client supplied values and copies the auth response values. The `NetworkPolicy`
+  below does not protect public `Ingress` paths; strip all of these headers from public
+  requests before forwarding them to the app. If you allow other pods to call the app
+  directly, ensure the app cannot accept forged identity headers from those pods.
 - `addAuthCookiesToResponse` sends the refreshed session cookie back to the browser.
   **Don't remove it**: without it, sessions break after about 4 minutes.
 
@@ -101,9 +104,9 @@ metadata:
 
 The annotation applies to every host and path of that `Ingress`. Anything that must stay
 public (a status page, a webhook, a health endpoint) goes in a **separate** `Ingress`
-without the annotation, and that one should list exact paths, not `/`. See
-`apps/uptime-kuma/ingress.yaml`: `uptime.polinetwork.org` needs `uptime:access`, while
-`status.polinetwork.org` lists only the status page paths.
+without the SSO Middleware. List only the paths intended to be public. In the Uptime Kuma
+example, `uptime.polinetwork.org` required `uptime:access`, while `status.polinetwork.org`
+matched only its public routes.
 
 ### Admit only Traefik
 

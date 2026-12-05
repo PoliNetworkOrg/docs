@@ -99,9 +99,9 @@ it requests with the `polinetwork:identity` scope.
   pod. Every app behind it has a `NetworkPolicy` that admits only Traefik, or another pod
   in the cluster could call its Service directly. This matters most for apps whose own
   login is disabled.
-- **Everything else on the app's host is public.** If a host serves both a private and a
-  public part, as Uptime Kuma does with its status page, the public part needs its own
-  `Ingress` that lists only the public paths.
+- **Public routes are explicit.** Only paths matched by an `Ingress` without the SSO
+  Middleware are public. An `Ingress` doesn't expose paths it doesn't match. The Uptime
+  Kuma example used a separate host, `status.polinetwork.org`, for its public routes.
 - **It fails closed.** If oauth2-proxy is down, protected apps return errors; they don't
   open up.
 - **The cookie is a bearer credential.** Browsers send it to every `*.polinetwork.org`
