@@ -1,5 +1,5 @@
 import { createElement } from 'react'
-import { Archive, Server } from 'lucide-react'
+import { Archive, Network, Server } from 'lucide-react'
 import { llms, loader } from 'fumadocs-core/source'
 import { defineDocs } from 'fumadocs-mdx/macro'
 import { docsRoute } from './shared'
@@ -15,7 +15,7 @@ export const docs = defineDocs({
 })
 
 // icons named in meta.json files
-const icons = { Archive, Server }
+const icons = { Archive, Network, Server }
 
 export const source = loader({
   source: docs.toFumadocsSource(),
