@@ -15,6 +15,11 @@ export function meta() {
 
 const sections = [
   {
+    title: 'Projects',
+    description: 'How PoliNetwork’s services connect and where to contribute.',
+    href: '/docs/projects',
+  },
+  {
     title: 'Infrastructure',
     description: 'Azure, the K3s node, Flux and the CI/CD pipelines.',
     href: '/docs/infrastructure/Introduction',
@@ -89,7 +94,7 @@ export default function Home() {
             <SearchButton />
           </div>
 
-          <nav className="mt-8 grid gap-2 sm:mt-14 sm:grid-cols-3 sm:gap-3">
+          <nav className="mt-8 grid gap-2 sm:mt-14 sm:grid-cols-2 sm:gap-3 lg:grid-cols-4">
             {sections.map((section) => (
               <Link
                 key={section.href}
