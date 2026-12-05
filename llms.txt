@@ -13,6 +13,7 @@
       - [Terraform](/docs/infrastructure/getting-started/cloud-infrastructure/terraform): Detailed overview of our Azure-based infrastructure managed via the polinetworkorg/terraform repository.
       - [K3s Node](/docs/infrastructure/getting-started/cloud-infrastructure/k3s-node): The k3s01 VM, how Ansible configures it, and how to run the playbooks.
       - [Flux](/docs/infrastructure/getting-started/cloud-infrastructure/flux): How Flux deploys the polinetwork-cd repository to the K3s cluster.
+      - [SSO Gateway](/docs/infrastructure/getting-started/cloud-infrastructure/sso)
     - Pipelines
       - [CI](/docs/infrastructure/getting-started/pipelines/ci)
       - [CD](/docs/infrastructure/getting-started/pipelines/cd)
@@ -26,6 +27,7 @@
     - [Add Storage](/docs/infrastructure/Guides/add-storage)
     - [Backups](/docs/infrastructure/Guides/backups)
     - [Deploy a New App](/docs/infrastructure/Guides/deploy-a-new-app)
+    - [Protect an App with SSO](/docs/infrastructure/Guides/protect-an-app-with-sso)
 - Archived Projects 🗃️
   - [Archived Projects 🗃️](/docs/archive): Collection of documentations for archived projects and repositories.
   - PoliFemo
