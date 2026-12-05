@@ -13,6 +13,7 @@ export function baseOptions(): BaseLayoutProps {
       ),
     },
     links: [
+      { text: 'Projects', url: '/docs/projects', active: 'nested-url' },
       { text: 'Infrastructure', url: '/docs/infrastructure/Introduction', active: 'nested-url' },
       { text: 'Archived Projects 🗃️', url: '/docs/archive', active: 'nested-url' },
     ],
