@@ -5,6 +5,12 @@
 Welcome to PoliNetwork's technical documentation! This documentation is intended
 to provide a somewhat comprehensive guide to many of PoliNetwork's projects.
 
+## Projects [#projects]
+
+The [service architecture](/docs/projects) explains how the public site, dashboard, bot, identity provider,
+backend, and shortener work together. Use [Contributing across repositories](/docs/projects/contributing)
+to find the right repo and local setup for a change.
+
 ## Infrastructure [#infrastructure]
 
 We run our infrastructure on Azure (paid with the

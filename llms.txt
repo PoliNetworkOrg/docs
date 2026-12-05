@@ -1,6 +1,9 @@
 # Docs
 
 - [PoliNetwork's Technical Documentation](/docs/intro)
+- Projects
+  - [Service architecture](/docs/projects): What each PoliNetwork service owns and how the services work together.
+  - [Contributing across repositories](/docs/projects/contributing): Choose the repository, development setup, and checks for your change.
 - Infrastructure
   - [Intro](/docs/infrastructure/Introduction)
   - Getting Started
