@@ -187,8 +187,8 @@ Terraform operations do not conflict with each other.
 
 Given the critical nature of our infrastructure, modifications (e.g., running
 `terraform apply`) are restricted to personnel with sufficient clearance. As an
-association, any infrastructure changes require approval from either the Head of
-the IT Lead ([it@polinetwork.org](mailto:it@polinetwork.org)) or the Direttivo
+association, any infrastructure changes require approval from either the IT Lead
+([it@polinetwork.org](mailto:it@polinetwork.org)) or the Direttivo
 ([direttivo@polinetwork.org](mailto:direttivo@polinetwork.org)). All authorization is managed through
 **Microsoft's Entra ID system**, ensuring that only properly authenticated and
 authorized users can perform these operations.
@@ -287,10 +287,10 @@ Running Terraform at the repository root does nothing useful.
 
   <Callout type="danger">
 
-  If you ever happen to be as much as tempted of using `terraform destroy`, you
-  better be **SURE AS SHIT** about what you are doing. Never run it without
-  `-chdir`, and remember the K3s data disks have `prevent_destroy` for a reason. Make sure to review the
-  implications thoroughly before proceeding.
+  If you ever need to run `terraform destroy`, double-check every resource in the
+  plan and review the implications thoroughly before proceeding. Never run it
+  without `-chdir`, and remember the K3s data disks have `prevent_destroy` for a
+  reason.
   > *One does not simply destroy PoliNetwork with one command.*
 
   </Callout>
