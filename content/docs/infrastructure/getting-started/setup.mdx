@@ -1,5 +1,6 @@
 ---
 title: "Setup"
+description: "Set up Cloudflare WARP, SSH, and the Azure CLI to access PoliNetwork's infrastructure."
 ---
 
 If it's your first time accessing the infrastructure, you'll need to set up the tools and configure them.
@@ -61,7 +62,7 @@ The rest of the docs write `kubectl` and assume this alias.
 
 <Callout type="info">
 
-The possible values of ```<namespace>``` match the folders in
+The possible values of `<namespace>` match the folders in
 [`apps/`](https://github.com/polinetworkorg/polinetwork-cd/tree/main/apps) in the
 polinetwork-cd repository (e.g. `web`, `backend`, `postgres`). Run
 `kubectl get namespaces` to see them all.
@@ -86,7 +87,7 @@ resources.
 
 - Download and install the [Azure CLI](https://docs.microsoft.com/en-us/cli/azure/install-azure-cli?view=azure-cli-latest).
 
-- Run ```az login``` to login.
+- Run `az login` to log in.
 
 You don't need `az aks get-credentials` or `kubelogin` anymore: those were only
 needed for the old AKS cluster.
