@@ -48,7 +48,8 @@ Our organization leverages Terraform to manage our Azure cloud infrastructure fo
 <Callout type="warning">
 
 To run terraform commands you need to have the right permissions and credentials.
-If you are not sure about your permissions, please contact the IT department (but
+If you are not sure about your permissions, please contact the IT team at
+[it@polinetwork.org](mailto:it@polinetwork.org) (but
 if you have to ask you probably shouldn't run `apply` yourself anyway).
 
 If you haven't yet set up the Azure CLI please refer to the [setup guide](/docs/infrastructure/getting-started/setup#azure-cli).
@@ -142,7 +143,7 @@ cloud infrastructure with Terraform.
 Our modular design, state management strategy,
 and access controls are tailored to our current operational needs and funding
 situation—but they are not set in stone. Please feel free to reach out to the
-IT department if you have any questions or suggestions.
+IT team at [it@polinetwork.org](mailto:it@polinetwork.org) if you have any questions or suggestions.
 
 </Callout>
 
@@ -187,7 +188,8 @@ Terraform operations do not conflict with each other.
 Given the critical nature of our infrastructure, modifications (e.g., running
 `terraform apply`) are restricted to personnel with sufficient clearance. As an
 association, any infrastructure changes require approval from either the Head of
-the IT Department or the Directive Council. All authorization is managed through
+the IT Lead ([it@polinetwork.org](mailto:it@polinetwork.org)) or the Direttivo
+([direttivo@polinetwork.org](mailto:direttivo@polinetwork.org)). All authorization is managed through
 **Microsoft's Entra ID system**, ensuring that only properly authenticated and
 authorized users can perform these operations.
 
@@ -205,7 +207,8 @@ we use Azure as our cloud provider.
 
 You can find more about our benefits [here](https://www.microsoft.com/en-us/nonprofits/azure).
 
-If you have access to the adminorg account, you can check the current status of
+If you have access to the adminorg account (contact
+[it@polinetwork.org](mailto:it@polinetwork.org) if you need status information), you can check the current status of
 our Azure grant [here](https://www.microsoftazuresponsorships.com/).
 
 </Callout>
@@ -246,7 +249,8 @@ consistency and control.
 5. **Apply the Changes:**  
    After your changes have been reviewed and approved, merge the pull request.
    The push to `stable` runs the plans again, then waits for a maintainer to
-   approve the GitHub **`production`** environment. Once approved, it applies
+   approve the GitHub **`production`** environment (contact
+   [it@polinetwork.org](mailto:it@polinetwork.org) if you need an approval). Once approved, it applies
    `k3s` first and `legacy` second. You don't run `terraform apply` yourself.
 
 6. **Drift Detection:**  

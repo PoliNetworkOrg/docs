@@ -6,7 +6,7 @@ If it's your first time accessing the infrastructure, you'll need to set up the 
 
 <Callout type="caution">
 
-This tutorial assumes your account has the right permissions to access the infrastructure. If not, please contact the team.
+This tutorial assumes your account has the right permissions to access the infrastructure. If not, please contact the IT team at [it@polinetwork.org](mailto:it@polinetwork.org).
 SSH access to the node is restricted to the **IT Lead** group.
 
 </Callout>
@@ -32,7 +32,7 @@ There is no kubeconfig to download: you SSH into the node and run `kubectl` ther
 
 - Enroll it in PoliNetwork's Cloudflare Zero Trust organization
   (*Preferences → Account → Login to Cloudflare Zero Trust*) and log in with your
-  PoliNetwork account. Ask the team for the organization (team) name.
+  PoliNetwork account. Ask the IT team at [it@polinetwork.org](mailto:it@polinetwork.org) for the organization (team) name.
 
 - With WARP connected, SSH into the node:
 
@@ -73,6 +73,9 @@ polinetwork-cd repository (e.g. `web`, `backend`, `postgres`). Run
 If Cloudflare is down or the tunnel is broken, you can still reach the VM through
 **Azure Run Command** or the **Serial Console** in the Azure portal (VM `k3s01`,
 resource group `rg-polinetwork`). Use them only for emergencies.
+If you don't have Azure portal access or need help during an outage, contact the IT
+team at [it@polinetwork.org](mailto:it@polinetwork.org) (and the Direttivo at
+[direttivo@polinetwork.org](mailto:direttivo@polinetwork.org) for urgent incidents).
 
 </Callout>
 
@@ -92,8 +95,8 @@ needed for the old AKS cluster.
 
 | URL | What | Who can log in |
 |-----|------|----------------|
-| [flux.polinetwork.org](https://flux.polinetwork.org) | Flux Web UI: sync status of every app, reconcile/suspend/resume | Direttivo, via auth.polinetwork.org |
-| [monitoring.polinetwork.org](https://monitoring.polinetwork.org) | Grafana dashboards (Prometheus metrics) | Grafana accounts |
+| [flux.polinetwork.org](https://flux.polinetwork.org) | Flux Web UI: sync status of every app, reconcile/suspend/resume | Direttivo, via auth.polinetwork.org ([direttivo@polinetwork.org](mailto:direttivo@polinetwork.org)) |
+| [monitoring.polinetwork.org](https://monitoring.polinetwork.org) | Grafana dashboards (Prometheus metrics) | Grafana accounts (ask [it@polinetwork.org](mailto:it@polinetwork.org)) |
 | [status.polinetwork.org](https://status.polinetwork.org) | Uptime Kuma status page | Public |
 
 ## Port Forwarding

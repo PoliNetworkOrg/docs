@@ -30,7 +30,7 @@ For more info, check out [Flux](/docs/infrastructure/getting-started/cloud-infra
 2. [Create the app folder](#create-the-app-folder)
 3. [Register the app with Flux](#register-the-app-with-flux)
 4. Optionally, [publish it on a domain](#publish-it-on-a-domain), [add secrets](/docs/infrastructure/Guides/add-a-new-secret), [add storage](/docs/infrastructure/Guides/add-storage) and [enable automatic image updates](#automatic-image-updates)
-5. Open a PR into polinetwork-cd, wait for CI, merge
+5. Open a PR into polinetwork-cd, wait for CI, merge (contact [it@polinetwork.org](mailto:it@polinetwork.org) if you need access or a review)
 6. Monitor the deploy on the [Flux Web UI](https://flux.polinetwork.org)
 
 <Callout type="important" title="ARM64 images">
@@ -227,7 +227,8 @@ spec:
 
 2. A public hostname on the **`k3s01`** tunnel in the Cloudflare Zero Trust dashboard
    (*Networks → Tunnels*), pointing to Traefik like the existing hostnames. The tunnel
-   is managed from the dashboard, not from Git, so ask someone in the Direttivo to add it.
+   is managed from the dashboard, not from Git, so ask someone in the Direttivo
+   ([direttivo@polinetwork.org](mailto:direttivo@polinetwork.org)) to add it.
 
 Cloudflare terminates HTTPS, so the `Ingress` only needs the plain `web` entrypoint:
 no certificates in the cluster.
