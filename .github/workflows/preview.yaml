@@ -1,11 +1,16 @@
 name: Preview
 on:
-  pull_request_target:
+  pull_request:
     types:
       - opened
       - synchronize
       - reopened
       - closed
+
+permissions:
+  contents: read
+  deployments: write
+  pull-requests: write
 
 concurrency:
   group: preview-${{ github.event_name }}-${{ github.event.number || github.ref_name }}
@@ -14,21 +19,16 @@ concurrency:
 jobs:
   preview:
     name: Preview
-    runs-on: ubuntu-22.04
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
     env:
       PREVIEW_REPO: PoliNetworkOrg/preview
       PAGES_BASE: https://PoliNetworkOrg.github.io/preview
 
     steps:
-      - name: Checkout branch
-        if: ${{ !startsWith(github.event_name, 'pull_request') }}
-        uses: actions/checkout@v4
-
       - name: Checkout PR head
-        if: ${{ startsWith(github.event_name, 'pull_request') && github.event.action != 'closed'  }}
+        if: ${{ github.event.action != 'closed' }}
         uses: actions/checkout@v4
-        with:
-          ref: refs/pull/${{ github.event.pull_request.number }}/merge
 
       # Assuming you're using Node.js
       - name: Setup Node.js
@@ -70,7 +70,7 @@ jobs:
         id: baseurl
         shell: bash
         run: |
-          if [ "${{ github.event_name }}" == "pull_request_target" ]; then
+          if [ "${{ github.event_name }}" == "pull_request" ] || [ "${{ github.event_name }}" == "pull_request_target" ]; then
             full="${{ env.PAGES_BASE }}/${{ github.repository }}/pr/${{ github.event.number }}"
           else
             full="${{ env.PAGES_BASE }}/${{ github.repository }}/branch/${{ github.ref_name }}"

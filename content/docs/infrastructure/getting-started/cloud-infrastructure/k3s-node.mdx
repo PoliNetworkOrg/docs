@@ -70,10 +70,11 @@ After that, Flux takes over everything inside the cluster (see [Flux](/docs/infr
 
 ### Security guardrails
 
-- The NSG denies all inbound traffic except WireGuard (`UDP 48726`). The host
-  firewall also drops everything except the node itself, cluster traffic,
-  WireGuard (`UDP 48726`), and SSH from private ranges (WARP sessions arrive
-  from the `cloudflared` pods).
+- The NSG denies all inbound traffic except WireGuard (`UDP 48726`), which the
+  CNI portmap plugin DNATs to the `wg-portal` Pod before the `nftables` input
+  hook. The host firewall drops everything else except the node itself, cluster
+  traffic, and SSH from private ranges (WARP sessions arrive from the
+  `cloudflared` pods).
 - Pods cannot reach the Azure Instance Metadata Service (`169.254.169.254`), so
   they can't borrow the VM's managed identities.
 - An admission policy rejects pods using `hostNetwork`, `hostPID` or `hostIPC`
