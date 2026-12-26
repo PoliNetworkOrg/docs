@@ -15,9 +15,9 @@ SSH access to the node is restricted to the **IT Lead** group.
 ## How access works
 
 The K3s node `k3s01` lives at the private address `10.43.1.4`, inside the Azure
-VNet `vnet-k3s`. Its public IP is used only for outbound traffic: the Azure
-firewall (NSG) denies all inbound traffic. Nothing reaches the VM directly from
-the Internet:
+VNet `vnet-k3s`. The Azure firewall (NSG) denies all inbound traffic except
+WireGuard (`UDP 48726`); no HTTP or SSH traffic reaches the VM directly from the
+Internet:
 
 - websites reach the cluster through a **Cloudflare Tunnel** (an outbound connection
   opened by `cloudflared` pods running in the cluster);
@@ -96,9 +96,10 @@ needed for the old AKS cluster.
 
 | URL | What | Who can log in |
 |-----|------|----------------|
-| [flux.polinetwork.org](https://flux.polinetwork.org) | Flux Web UI: sync status of every app, reconcile/suspend/resume | Direttivo, via auth.polinetwork.org ([direttivo@polinetwork.org](mailto:direttivo@polinetwork.org)) |
-| [monitoring.polinetwork.org](https://monitoring.polinetwork.org) | Grafana dashboards (Prometheus metrics) | Grafana accounts (ask [it@polinetwork.org](mailto:it@polinetwork.org)) |
-| [status.polinetwork.org](https://status.polinetwork.org) | Uptime Kuma status page | Public |
+| [flux.polinetwork.org](https://flux.polinetwork.org) | Flux Web UI: sync status of every app, reconcile/suspend/resume | Users with `flux:access`, via auth.polinetwork.org (ask [it@polinetwork.org](mailto:it@polinetwork.org)) |
+| [monitoring.polinetwork.org](https://monitoring.polinetwork.org) | Grafana dashboards (Prometheus metrics) | PoliNetwork Auth (ask [it@polinetwork.org](mailto:it@polinetwork.org) for access) |
+| [uptime.polinetwork.org](https://uptime.polinetwork.org) | Gatus internal uptime dashboard | `it-member` role, via auth.polinetwork.org (ask [it@polinetwork.org](mailto:it@polinetwork.org)) |
+| [status.polinetwork.org](https://status.polinetwork.org) | Gatus public status page | Public |
 
 ## Port Forwarding
 

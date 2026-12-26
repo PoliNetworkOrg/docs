@@ -45,6 +45,8 @@ and every pull request gets a preview deployment.
 
 Pages live in `content/docs/` as `.mdx` files: the URL follows the file path
 (`content/docs/infrastructure/Guides/backups.mdx` is `/docs/infrastructure/Guides/backups`).
+Folders wrapped in parentheses (such as `(overview)`) are route groups and are omitted from
+the URL (`content/docs/(overview)/intro.mdx` is `/docs/intro`).
 
 - Every page needs a `title` in its front matter (and optionally a `description`): it is
   rendered as the page heading, so don't repeat it as a `#` heading.

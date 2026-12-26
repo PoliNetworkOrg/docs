@@ -9,7 +9,7 @@ Two systemd timers on the node, installed by Ansible (`ansible/roles/backup`), b
 
 | Backup | When (UTC) | Contents |
 |--------|------------|----------|
-| **Applications** (`k3s-application-backup`) | Every 6 hours (00:45, 06:45, 12:45, 18:45) | PostgreSQL (`pg_dumpall`, all databases and roles), Redis (`redis` and `bot-ts` RDB snapshots), InfluxDB (`influx backup`), Uptime Kuma and Grafana (SQLite databases and files) |
+| **Applications** (`k3s-application-backup`) | Every 6 hours (00:45, 06:45, 12:45, 18:45) | PostgreSQL (`pg_dumpall`, all databases and roles, including Vaultwarden's vault and Defguard core state), Redis (`redis` and `bot-ts` RDB snapshots), InfluxDB (`influx backup`), Grafana (SQLite database and files), Vaultwarden (signing key, attachments, Sends), Defguard (Edge and Gateway certificates) |
 | **Control plane** (`k3s-control-plane-backup`) | Daily at 02:15 | The K3s datastore (`state.db`), the K3s server token and `config.yaml` |
 
 Each run:
@@ -133,7 +133,19 @@ rm age-identity.txt
 ```
 
 `restore/` now contains `postgres-dumpall.sql`, `redis.rdb`, `bot-ts-redis.rdb`,
-`influxdb-backup.tar`, `uptime-kuma.db`, `grafana.db` and the `*-files.tar` archives.
+`influxdb-backup.tar`, `grafana.db`, `grafana-files.tar`, `vaultwarden-files.tar`,
+`defguard-edge-files.tar`, and `defguard-gateway-files.tar`.
+
+<Callout type="important" title="Paired database and file restores">
+
+Vaultwarden's vault and Defguard's core state live in the PostgreSQL dump, while
+their volumes hold the Vaultwarden signing key/attachments/Sends and Defguard's
+Edge/Gateway certificates. Restoring Vaultwarden requires **both**
+`postgres-dumpall.sql` and `vaultwarden-files.tar`; restoring Defguard requires
+the PostgreSQL dump together with `defguard-edge-files.tar` and
+`defguard-gateway-files.tar` (otherwise re-adopt Edge and Gateway from Core).
+
+</Callout>
 
 <Callout type="caution">
 

@@ -1,9 +1,8 @@
 ---
-title: "SSH"
+title: "Open a Shell in a Pod"
 description: "How to open an interactive shell inside a running pod with kubectl exec."
 ---
 
-## SSH
 Normally you shouldn't SSH into a pod to execute repetitive commands; instead, configure them in your application's Dockerfile.
 To connect to a pod's terminal, first [SSH into the node](/docs/infrastructure/getting-started/setup#cloudflare-warp--ssh), then run `kubectl exec`:
 
