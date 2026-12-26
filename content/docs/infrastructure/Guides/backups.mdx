@@ -39,7 +39,8 @@ The storage account only accepts traffic from the K3s subnet, so download backup
 
 ## Monitoring
 
-The `BackupStale` alert fires on Telegram when there has been no successful
+The `BackupStale` alert fires on Telegram (ask [it@polinetwork.org](mailto:it@polinetwork.org)
+to be added to the alert chat) when there has been no successful
 application backup for 7 hours or no control-plane backup for 26 hours.
 `BackupMetricsMissing` fires if the metrics disappear altogether.
 
@@ -75,7 +76,8 @@ Then run the playbook (see [K3s Node](/docs/infrastructure/getting-started/cloud
 
 <Callout type="danger">
 
-Restoring overwrites live data. Agree on it with the Direttivo first, and take a
+Restoring overwrites live data. Agree on it with the Direttivo
+([direttivo@polinetwork.org](mailto:direttivo@polinetwork.org)) first, and take a
 fresh backup right before (`sudo systemctl start k3s-application-backup.service`)
 so you can go back.
 
