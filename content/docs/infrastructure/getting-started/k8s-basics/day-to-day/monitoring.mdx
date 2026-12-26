@@ -1,5 +1,6 @@
 ---
 title: "Monitoring"
+description: "Alerts, dashboards, and kubectl commands for monitoring pods, Flux, and node health."
 ---
 
 ## Monitoring
@@ -29,7 +30,7 @@ The rules live in `apps/monitoring/prometheus/alert-rules.yml` in polinetwork-cd
 
 [SSH into the node](/docs/infrastructure/getting-started/setup#cloudflare-warp--ssh), then run
 
-```
+```sh
 kubectl get pods -A
 ```
 

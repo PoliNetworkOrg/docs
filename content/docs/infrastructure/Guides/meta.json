@@ -1,1 +1,1 @@
-{ "title": "Guides", "pages": ["add-a-new-secret", "add-storage", "backups", "deploy-a-new-app", "protect-an-app-with-sso"] }
+{ "title": "Guides", "pages": ["deploy-a-new-app", "add-a-new-secret", "add-storage", "protect-an-app-with-sso", "backups"] }
