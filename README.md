@@ -45,7 +45,8 @@ Previews are removed when the pull request is closed. A preview can stay online 
 or doesn't run: GitHub doesn't run it on pull requests with merge conflicts, and it skips the ones
 opened by Dependabot, which may still have an old preview. In these cases, delete the
 `PoliNetworkOrg/docs/pr/<number>` folder by hand from the `gh-pages` branch of
-[PoliNetworkOrg/preview](https://github.com/PoliNetworkOrg/preview).
+[PoliNetworkOrg/preview](https://github.com/PoliNetworkOrg/preview). Then publish the change by running
+that repository's `Deploy previews and comment on PR` workflow, with `gh-pages` as `ref` and `v1` as `version`.
 
 ## Writing docs
 
