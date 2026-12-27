@@ -21,9 +21,10 @@ For those, Traefik asks an **SSO gateway** whether each request may go through. 
 gateway signs people in with [PoliNetwork Auth](https://auth.polinetwork.org) and lets
 through only people who hold the permission that app requires.
 
-The gateway is [oauth2-proxy](https://oauth2-proxy.github.io/oauth2-proxy/), deployed from
-`infrastructure/sso` in [polinetwork-cd](https://github.com/PoliNetworkOrg/polinetwork-cd).
-It replaces Cloudflare Access for HTTP apps. SSH to the node still goes through
+The gateway uses [oauth2-proxy](https://oauth2-proxy.github.io/oauth2-proxy/),
+planned in `infrastructure/sso` in
+[polinetwork-cd](https://github.com/PoliNetworkOrg/polinetwork-cd).
+It will replace Cloudflare Access for HTTP apps. SSH to the node still goes through
 Cloudflare Access for Infrastructure (see [Setup](/docs/infrastructure/getting-started/setup)).
 
 <Callout type="info" title="Apps with their own OIDC login">
@@ -43,8 +44,8 @@ sequenceDiagram
   participant P as oauth2-proxy (sso)
   participant A as auth.polinetwork.org
   participant K as App
-  B->>T: GET https://uptime.polinetwork.org/
-  T->>P: forwardAuth: /?allowed_groups=uptime:access
+  B->>T: GET https://myapp.polinetwork.org/
+  T->>P: forwardAuth: /?allowed_groups=myapp:access
   alt no session
     P-->>T: 302 to auth.polinetwork.org
     T-->>B: 302
@@ -83,7 +84,7 @@ it requests with the `polinetwork:identity` scope.
 
 - It checks **permissions**, never roles. The `groups` claim holds role keys and must not
   be used for access.
-- By convention, each app has its own `<app>:access` permission (e.g. `uptime:access`),
+- By convention, each app has its own `<app>:access` permission (e.g. `myapp:access`),
   granted to the roles that should use it. Granting a role a permission is done on Auth,
   not in Git.
 

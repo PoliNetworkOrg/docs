@@ -49,7 +49,7 @@ The provisioning playbook (`ansible/playbooks/provision.yml`) applies these role
 | `security` | SSH hardening (keys and Cloudflare Access certificates only), Debian security updates via `unattended-upgrades` (no automatic reboot), `nftables` host firewall |
 | `storage` | Formats and mounts the data disks, creates `/srv/*/volumes` |
 | `k3s` | Installs the pinned K3s binary (checked by SHA-256) and its configuration, waits for the node to be `Ready` |
-| `logs` | Bounds `systemd-journald` log retention and removes `rsyslog` |
+| `logs` | Bounds `systemd-journald` log retention, removes `rsyslog`, and prunes old Pod logs |
 | `backup` | Installs the encrypted backup scripts and their systemd timers (see [Backups](/docs/infrastructure/Guides/backups)) |
 | `flux` | Installs the pinned Flux Operator and the `FluxInstance` that syncs `clusters/k3s` from the `main` branch |
 
@@ -125,13 +125,13 @@ Run Command parameters.
 
 ### CI
 
-The **Ansible** workflow in polinetwork-cd runs on every pull request that
-touches `ansible/`, `clusters/k3s/`, `infrastructure/`, `apps/` or `tests/`. It
-runs `shellcheck` on the operator and backup scripts, checks playbook syntax,
-runs `kustomize build` on `clusters/k3s`, the platform Kustomizations
-(`security`, `storage`, `traefik`, `defguard`, `wg-portal`), and every folder
-under `apps/`, and runs the manifest tests in `tests/`. It does **not** touch
-the VM.
+The **Ansible** workflow in polinetwork-cd runs on every pull request and push
+to `main` that touches `ansible/`, `clusters/k3s/`, `infrastructure/`, `apps/`
+or `tests/`. It runs `shellcheck` on the operator scripts and the rendered
+control-plane backup script, checks playbook syntax, runs `kustomize build` on
+`clusters/k3s`, the platform Kustomizations (`security`, `storage`, `traefik`,
+`defguard`, `wg-portal`), and every folder under `apps/`, and runs the manifest
+tests in `tests/`. It does **not** touch the VM.
 
 ### Upgrading K3s
 
