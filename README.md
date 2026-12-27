@@ -41,9 +41,11 @@ pnpm start
 This website is deployed using GitHub Pages. The deployment process is automated using GitHub Actions,
 and same-repository pull requests (excluding Dependabot) get a preview deployment.
 
-Previews are removed when the pull request is closed. GitHub doesn't run the workflow on pull
-requests with merge conflicts, so resolve them before closing, or delete the `PoliNetworkOrg/docs/pr/<number>` folder
-by hand from the `gh-pages` branch of [PoliNetworkOrg/preview](https://github.com/PoliNetworkOrg/preview).
+Previews are removed when the pull request is closed. A preview can stay online if the workflow fails
+or doesn't run: GitHub doesn't run it on pull requests with merge conflicts, and it skips the ones
+opened by Dependabot, which may still have an old preview. In these cases, delete the
+`PoliNetworkOrg/docs/pr/<number>` folder by hand from the `gh-pages` branch of
+[PoliNetworkOrg/preview](https://github.com/PoliNetworkOrg/preview).
 
 ## Writing docs
 
