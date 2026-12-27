@@ -25,7 +25,7 @@ the [IT team](/docs/intro#contacts).
 | Free classroom search (`aule.polinetwork.org`) | **aule** | Standalone static site deployed to GitHub Pages. |
 | Admission rankings UI, scraper/parser, or ranking data | **Rankings** / **rankings-backend-go** | Changes to the JSON schema in **rankings-backend-go** affect **rankings-data** and the **Rankings** frontend. |
 | WeBeep desktop/mobile sync apps (prototype) | **webeep-sync** | Changes to the core or its TypeScript interface affect both the desktop (Tauri) and mobile (Expo) apps. |
-| Student guides, liquid-glass UI lib, AI presentation skills, or technical docs | **guides** / **glass** / **skills** / **docs** | Standalone repositories; update **docs** when service boundaries or operational procedures change. |
+| Liquid-glass UI lib, AI presentation skills, or technical docs | **glass** / **skills** / **docs** | Standalone repositories; update **docs** when service boundaries or operational procedures change. |
 
 ## Set up the project you need
 
@@ -44,7 +44,7 @@ the [IT team](/docs/intro#contacts).
 | **aule** | Use Node 22.18+ and pnpm (`pnpm install --frozen-lockfile`). Run `pnpm dev`, `pnpm lint`, `pnpm typecheck`, `pnpm test`, and `pnpm build`. | [Aule README](https://github.com/PoliNetworkOrg/aule/blob/main/README.md) |
 | **Rankings** | Use pnpm (`pnpm dev`, `pnpm check`, `pnpm typecheck`, `pnpm test`, `pnpm build`). For scraper/parser changes, use Go in **rankings-backend-go**. | [Rankings README](https://github.com/PoliNetworkOrg/Rankings/blob/main/README.md) · [Backend README](https://github.com/PoliNetworkOrg/rankings-backend-go/blob/main/README.md) |
 | **webeep-sync** | **Prototype:** install pinned Node, pnpm, and Rust via `mise install`, then run `mise run check`. Pick an issue from the project board before larger changes. | [Contributing guide](https://github.com/PoliNetworkOrg/webeep-sync/blob/main/CONTRIBUTING.md) · [Project docs](https://github.com/PoliNetworkOrg/webeep-sync/blob/main/docs/README.md) |
-| **glass** / **guides** / **skills** / **docs** | Standalone repos (`glass` and `docs` use pnpm; `guides` and `skills` are Markdown/content repos). Follow each repository's README. | [Glass](https://github.com/PoliNetworkOrg/glass/blob/main/README.md) · [Guides](https://github.com/PoliNetworkOrg/guides/blob/main/README.md) · [Skills](https://github.com/PoliNetworkOrg/skills/blob/main/README.md) · [Docs](https://github.com/PoliNetworkOrg/docs/blob/main/README.md) |
+| **glass** / **skills** / **docs** | Standalone repos (`glass` and `docs` use pnpm; `skills` is a Markdown/content repo). Follow each repository's README. | [Glass](https://github.com/PoliNetworkOrg/glass/blob/main/README.md) · [Skills](https://github.com/PoliNetworkOrg/skills/blob/main/README.md) · [Docs](https://github.com/PoliNetworkOrg/docs/blob/main/README.md) |
 
 The Auth guide walks through registering Backend and Admin together and verifying a signed-in request. For Web or
 Telegram, register a separate development service client using Auth’s service integration guide. Use synthetic data,
