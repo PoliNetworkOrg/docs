@@ -154,29 +154,123 @@ you're done.
 
 </Callout>
 
-### 3. Restore the data
+### 3. Stop the apps
 
-If you are restoring an app whose data spans PostgreSQL and a volume (such as
-Vaultwarden), scale that deployment down to `0` (`kubectl scale --replicas=0`)
-**before** restoring PostgreSQL so it does not run against a mismatched database
-and volume, restore both halves, verify them, and only then scale it back up. If
-a restore is interrupted, keep the app scaled down and either retry both halves
-or roll back using the fresh backup taken right before the restore.
+Stop every app that uses the data you are about to replace:
 
-For PostgreSQL, the dump recreates every database (`--clean --if-exists`), so you can
-stream it into the running server:
+| Restoring | Kustomizations to suspend | Namespaces to scale down |
+|-----------|---------------------------|--------------------------|
+| Vaultwarden only | `vaultwarden` | `vaultwarden` |
+| All of PostgreSQL | `auth`, `backend`, `regulations-collab`, `polinetcc`, `vaultwarden`, `infrastructure-wg-portal` | `auth`, `backend`, `polinetcc`, `vaultwarden`, `wg-portal` |
+
+Suspend the Flux Kustomizations **before** scaling down: Flux reapplies the manifests at
+least every 30 minutes, and would start the app again in the middle of the restore. Use
+`kubectl` on the node rather than the Flux Web UI, whose login needs Auth and so PostgreSQL.
+Without that `--field-manager`, Flux can undo the change.
+
+```sh
+# On the node. For more than one app, separate the names with spaces.
+for app in <kustomizations>; do
+  kubectl patch kustomization "$app" -n flux-system --type merge \
+    --field-manager=flux-client-side-apply -p '{"spec":{"suspend":true}}'
+done
+
+for ns in <namespaces>; do
+  kubectl scale deployment --all -n "$ns" --replicas=0
+done
+```
+
+Before restoring PostgreSQL, check that nothing is still connected to the databases you
+are replacing. PostgreSQL refuses to drop a database that is in use. This must list none
+of them:
+
+```sh
+kubectl exec -n postgres deploy/postgres -- sh -c 'psql --username="$POSTGRES_USER" --dbname=postgres \
+  -c "SELECT datname, usename, client_addr FROM pg_stat_activity WHERE datname IS NOT NULL AND pid <> pg_backend_pid()"'
+```
+
+### 4. Restore the data
+
+If a restore is interrupted, keep the apps stopped and either start it again or go back
+to the backup you took right before. For Vaultwarden, always do both halves, the
+database and the volume.
+
+#### One PostgreSQL database
+
+`postgres-dumpall.sql` holds every database, so restoring all of it to recover one app
+also rolls back the others. Extract the database you need with a temporary PostgreSQL on
+your machine, of the same version as `apps/postgres/deployment.yaml`:
+
+```sh
+docker run -d --name pg-restore -e POSTGRES_HOST_AUTH_METHOD=trust postgres:17.4
+until docker exec pg-restore pg_isready -q -h 127.0.0.1; do sleep 1; done
+
+docker exec -i pg-restore psql -q -U postgres -d postgres < restore/postgres-dumpall.sql
+docker exec pg-restore pg_dump -U postgres --format=custom <database> > restore/<database>.dump
+
+# Also deletes the volume with the copied data
+docker rm -f -v pg-restore
+```
+
+Then replace only that database. This stops at the first error, without touching the live
+data if the database is still in use:
+
+```sh
+ssh pnadmin@10.43.1.4 \
+  "k3s kubectl exec -i -n postgres deploy/postgres -- sh -c 'pg_restore --username=\"\$POSTGRES_USER\" --dbname=postgres --clean --if-exists --create --exit-on-error'" \
+  < restore/<database>.dump
+```
+
+#### All of PostgreSQL
+
+The dump drops and recreates every database (`--clean --if-exists`):
 
 ```sh
 ssh pnadmin@10.43.1.4 \
   "k3s kubectl exec -i -n postgres deploy/postgres -- sh -c 'psql --username=\"\$POSTGRES_USER\" --dbname=postgres'" \
-  < restore/postgres-dumpall.sql
+  < restore/postgres-dumpall.sql 2> restore/errors.log
+
+grep ERROR restore/errors.log
 ```
 
-For the other services, stop the app (`kubectl scale --replicas=0`), put the files back
-in its volume under `/srv/<fast|standard>/volumes/<namespace>/<pvc>/`, and scale it up
-again. Follow the upstream docs for
+<Callout type="caution">
+
+`psql` carries on after an error and still exits with `0`, so read the errors. Only two
+are expected, about the admin user running the restore: `current user cannot be dropped`
+and `role "..." already exists`. Anything else, such as `database "..." is being accessed
+by other users`, means that a database was not restored, or was mixed with the live data:
+stop what is still connected and run it again.
+
+</Callout>
+
+#### Volumes and other services
+
+With the app stopped, put the files back in its volume under
+`/srv/<fast|standard>/volumes/<namespace>/<pvc>/`, keeping their owner. Follow the
+upstream docs for
 [Redis](https://redis.io/docs/latest/operate/oss_and_stack/management/persistence/) and
-[InfluxDB](https://docs.influxdata.com/influxdb/v2/admin/backup-restore/restore/).
+[InfluxDB](https://docs.influxdata.com/influxdb/v2/admin/backup-restore/restore/), whose
+restore needs the server running.
+
+### 5. Start the apps again
+
+Scale the apps back up, check that they work with the restored data, then resume Flux:
+
+```sh
+for ns in <namespaces>; do
+  kubectl scale deployment --all -n "$ns" --replicas=1
+done
+
+for app in <kustomizations>; do
+  kubectl patch kustomization "$app" -n flux-system --type merge \
+    --field-manager=flux-client-side-apply -p '{"spec":{"suspend":false}}'
+done
+```
+
+If you restored all of PostgreSQL, start `auth` first: the other apps sign people in
+through it.
+
+### Control plane
 
 The control-plane backup is only needed to rebuild the node from scratch: it restores
 the K3s datastore, including the service-account signing key that Azure workload
