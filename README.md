@@ -39,7 +39,7 @@ pnpm start
 ### Deployment
 
 This website is deployed using GitHub Pages. The deployment process is automated using GitHub Actions,
-and every pull request gets a preview deployment.
+and same-repository pull requests (excluding Dependabot) get a preview deployment.
 
 ## Writing docs
 

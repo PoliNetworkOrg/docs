@@ -157,6 +157,13 @@ you're done.
 
 ### 3. Restore the data
 
+If you are restoring an app whose data spans PostgreSQL and a volume (such as
+Vaultwarden), scale that deployment down to `0` (`kubectl scale --replicas=0`)
+**before** restoring PostgreSQL so it does not run against a mismatched database
+and volume, restore both halves, verify them, and only then scale it back up. If
+a restore is interrupted, keep the app scaled down and either retry both halves
+or roll back using the fresh backup taken right before the restore.
+
 For PostgreSQL, the dump recreates every database (`--clean --if-exists`), so you can
 stream it into the running server:
 
