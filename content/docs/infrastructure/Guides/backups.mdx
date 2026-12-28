@@ -221,6 +221,8 @@ container, and proceed only after accounting for every error: only the expected
 bootstrap-role errors (such as `current user cannot be dropped` and
 `role "postgres" already exists`) are acceptable. Otherwise `pg_dump` can archive an
 incomplete database and `pg_restore --exit-on-error` will not catch the missing data.
+If you find unexpected errors and stop, remove the temporary container
+(`docker rm -f -v pg-restore`) before retrying so the next attempt starts cleanly.
 
 </Callout>
 
