@@ -198,14 +198,36 @@ database and the volume.
 #### One PostgreSQL database
 
 `postgres-dumpall.sql` holds every database, so restoring all of it to recover one app
-also rolls back the others. Extract the database you need with a temporary PostgreSQL on
-your machine, of the same version as `apps/postgres/deployment.yaml`:
+also rolls back the others. Load the dump into a temporary PostgreSQL on your machine
+(same version as `apps/postgres/deployment.yaml`), capturing stderr so you can inspect
+any errors before exporting:
 
 ```sh
 docker run -d --name pg-restore -e POSTGRES_HOST_AUTH_METHOD=trust postgres:17.4
 until docker exec pg-restore pg_isready -q -h 127.0.0.1; do sleep 1; done
 
-docker exec -i pg-restore psql -q -U postgres -d postgres < restore/postgres-dumpall.sql
+docker exec -i pg-restore psql -q -U postgres -d postgres \
+  < restore/postgres-dumpall.sql 2> restore/staging-errors.log
+
+grep -E 'ERROR|FATAL' restore/staging-errors.log
+```
+
+<Callout type="caution">
+
+`psql` carries on after SQL errors and still exits with `0` (and `-v ON_ERROR_STOP=1`
+alone would abort on the expected bootstrap-role errors). Review
+`restore/staging-errors.log` before running `pg_dump` or deleting the temporary
+container, and proceed only after accounting for every error: only the expected
+bootstrap-role errors (such as `current user cannot be dropped` and
+`role "postgres" already exists`) are acceptable. Otherwise `pg_dump` can archive an
+incomplete database and `pg_restore --exit-on-error` will not catch the missing data.
+
+</Callout>
+
+Once you have verified the staging log, export the target database and remove the
+temporary container:
+
+```sh
 docker exec pg-restore pg_dump -U postgres --format=custom <database> > restore/<database>.dump
 
 # Also deletes the volume with the copied data
