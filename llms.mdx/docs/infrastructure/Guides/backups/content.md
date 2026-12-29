@@ -39,7 +39,8 @@ The storage account only accepts traffic from the K3s subnet, so download backup
 
 The `BackupStale` alert fires on Telegram when there has been no successful
 application backup for 7 hours or no control-plane backup for 26 hours.
-`BackupMetricsMissing` fires if the metrics disappear altogether.
+`BackupMetricsMissing` fires if the metrics disappear altogether. To be added to the
+alert chat, ask the [IT team](/docs/intro#contacts).
 
 From the node:
 
@@ -73,7 +74,7 @@ Then run the playbook (see [K3s Node](/docs/infrastructure/getting-started/cloud
 
 <Callout type="danger">
 
-Restoring overwrites live data. Agree on it with the Direttivo first, and take a
+Restoring overwrites live data. Agree on it with the [Direttivo](/docs/intro#contacts) first, and take a
 fresh backup right before (`sudo systemctl start k3s-application-backup.service`)
 so you can go back.
 

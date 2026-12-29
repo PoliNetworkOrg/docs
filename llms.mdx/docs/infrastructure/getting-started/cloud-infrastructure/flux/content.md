@@ -108,8 +108,9 @@ image in the manifest, and you bump them with a PR.
 
 [flux.polinetwork.org](https://flux.polinetwork.org) shows every Kustomization,
 HelmRelease and ResourceSet, with its status, last applied revision and errors.
-You log in through [auth.polinetwork.org](https://auth.polinetwork.org); only
-the Direttivo is admitted. From the UI you can **reconcile** (sync now),
+You log in through [auth.polinetwork.org](https://auth.polinetwork.org); access
+is restricted to users with the `flux:access` permission (ask the
+[IT team](/docs/intro#contacts)). From the UI you can **reconcile** (sync now),
 **suspend** and **resume** any resource.
 
 ### From the node [#from-the-node]

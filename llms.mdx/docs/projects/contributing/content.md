@@ -2,6 +2,8 @@
 
 Use the [service architecture](/docs/projects) to find which component owns the behavior you want to change.
 Start with that repository’s guide and run the smallest local setup that exercises the change.
+If you need access to the `PoliNetworkOrg` GitHub organization, a review, or help getting set up, contact
+the [IT team](/docs/intro#contacts).
 
 ## Find the right repository [#find-the-right-repository]
 

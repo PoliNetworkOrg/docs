@@ -3,7 +3,8 @@ import{i as e}from"./rolldown-runtime-Dd_uD5pT.js";import{t}from"./jsx-runtime-D
 ### Alerts [#alerts]
 
 You usually don't have to go looking for problems: Prometheus evaluates alert
-rules and Alertmanager sends them to our **Telegram** alert chat. Critical alerts
+rules and Alertmanager sends them to our **Telegram** alert chat (ask
+the [IT team](/docs/intro#contacts) to be added). Critical alerts
 repeat every hour, warnings every 12 hours. Among others, you get alerted when:
 
 - the node is short on CPU, memory, disk space or inodes;
@@ -58,7 +59,8 @@ kubectl get kustomizations -n flux-system
 
 Find an overview of Flux in [Flux](/docs/infrastructure/getting-started/cloud-infrastructure/flux).
 `,a={contents:[{heading:`alerts`,content:`You usually don't have to go looking for problems: Prometheus evaluates alert
-rules and Alertmanager sends them to our **Telegram** alert chat. Critical alerts
+rules and Alertmanager sends them to our **Telegram** alert chat (ask
+the IT team to be added). Critical alerts
 repeat every hour, warnings every 12 hours. Among others, you get alerted when:`},{heading:`alerts`,content:`the node is short on CPU, memory, disk space or inodes;`},{heading:`alerts`,content:`a pod is crash-looping, OOM-killed or not running, or a deployment is missing replicas;`},{heading:`alerts`,content:"a Flux resource, an `ExternalSecret` or a secret store is not ready;"},{heading:`alerts`,content:`the Cloudflare tunnel has no connections (all public websites are down);`},{heading:`alerts`,content:`a backup hasn't succeeded on schedule.`},{heading:`alerts`,content:"The rules live in `apps/monitoring/prometheus/alert-rules.yml` in polinetwork-cd."},{heading:`dashboards`,content:`Flux Web UI: is every app in sync with Git? Why not?`},{heading:`dashboards`,content:`Grafana: node and container metrics from Prometheus.`},{heading:`dashboards`,content:`Uptime Kuma: is each public website up?`},{heading:`from-the-command-line`,content:`SSH into the node, then run`},{heading:`from-the-command-line`,content:"This will give you a breakdown of all the pods running in the infrastructure.\nBesides one namespace per app (`web`, `backend`, `postgres`, ...), you'll see:"},{heading:`from-the-command-line`,content:`| Namespace     | What runs there                   |
 | ------------- | --------------------------------- |
 | \`flux-system\` | Flux controllers, the Flux Web UI |`,table:`table-0`},{heading:`from-the-command-line`,content:`| Namespace          | What runs there           |
@@ -72,7 +74,8 @@ repeat every hour, warnings every 12 hours. Among others, you get alerted when:`
 | \`kube-system\` | K3s components: CoreDNS, Traefik, metrics-server, node-exporter |`,table:`table-0`},{heading:`from-the-command-line`,content:"Look at the `READY`, `STATUS` and `RESTARTS` columns: a pod that is not `Running`,\nor whose restart count keeps growing, needs a look. Some useful follow-ups:"},{heading:`from-the-command-line`,content:`Find an overview of Flux in Flux.`}],headings:[{id:`monitoring`,content:`Monitoring`},{id:`alerts`,content:`Alerts`},{id:`dashboards`,content:`Dashboards`},{id:`from-the-command-line`,content:`From the command line`}]},o=[{depth:2,url:`#monitoring`,title:(0,n.jsx)(n.Fragment,{children:`Monitoring`})},{depth:3,url:`#alerts`,title:(0,n.jsx)(n.Fragment,{children:`Alerts`})},{depth:3,url:`#dashboards`,title:(0,n.jsx)(n.Fragment,{children:`Dashboards`})},{depth:3,url:`#from-the-command-line`,title:(0,n.jsx)(n.Fragment,{children:`From the command line`})}];function s(e){let t={a:`a`,code:`code`,h2:`h2`,h3:`h3`,li:`li`,p:`p`,pre:`pre`,span:`span`,strong:`strong`,table:`table`,tbody:`tbody`,td:`td`,th:`th`,thead:`thead`,tr:`tr`,ul:`ul`,...e.components};return(0,n.jsxs)(n.Fragment,{children:[(0,n.jsx)(t.h2,{id:`monitoring`,children:`Monitoring`}),`
 `,(0,n.jsx)(t.h3,{id:`alerts`,children:`Alerts`}),`
 `,(0,n.jsxs)(t.p,{children:[`You usually don't have to go looking for problems: Prometheus evaluates alert
-rules and Alertmanager sends them to our `,(0,n.jsx)(t.strong,{children:`Telegram`}),` alert chat. Critical alerts
+rules and Alertmanager sends them to our `,(0,n.jsx)(t.strong,{children:`Telegram`}),` alert chat (ask
+the `,(0,n.jsx)(t.a,{href:`/docs/intro#contacts`,children:`IT team`}),` to be added). Critical alerts
 repeat every hour, warnings every 12 hours. Among others, you get alerted when:`]}),`
 `,(0,n.jsxs)(t.ul,{children:[`
 `,(0,n.jsx)(t.li,{children:`the node is short on CPU, memory, disk space or inodes;`}),`

@@ -1144,7 +1144,9 @@ has to re-read them.)
 ## Key Vault management [#key-vault-management]
 
 You need the Azure CLI, logged in with an account that has the
-**Key Vault Secrets Officer** role on the vault.
+**Key Vault Secrets Officer** role on the vault. If you don't have it, contact the [IT team](/docs/intro#contacts)
+to request access or have the
+secret added for you.
 
 ### Add or update a secret [#add-or-update-a-secret]
 
@@ -1464,7 +1466,8 @@ The storage account only accepts traffic from the K3s subnet, so download backup
 
 The `BackupStale` alert fires on Telegram when there has been no successful
 application backup for 7 hours or no control-plane backup for 26 hours.
-`BackupMetricsMissing` fires if the metrics disappear altogether.
+`BackupMetricsMissing` fires if the metrics disappear altogether. To be added to the
+alert chat, ask the [IT team](/docs/intro#contacts).
 
 From the node:
 
@@ -1498,7 +1501,7 @@ Then run the playbook (see [K3s Node](/docs/infrastructure/getting-started/cloud
 
 <Callout type="danger">
 
-Restoring overwrites live data. Agree on it with the Direttivo first, and take a
+Restoring overwrites live data. Agree on it with the [Direttivo](/docs/intro#contacts) first, and take a
 fresh backup right before (`sudo systemctl start k3s-application-backup.service`)
 so you can go back.
 
@@ -1614,7 +1617,7 @@ For more info, check out [Flux](/docs/infrastructure/getting-started/cloud-infra
 2. [Create the app folder](#create-the-app-folder)
 3. [Register the app with Flux](#register-the-app-with-flux)
 4. Optionally, [publish it on a domain](#publish-it-on-a-domain), [add secrets](/docs/infrastructure/Guides/add-a-new-secret), [add storage](/docs/infrastructure/Guides/add-storage) and [enable automatic image updates](#automatic-image-updates)
-5. Open a PR into polinetwork-cd, wait for CI, merge
+5. Open a PR into polinetwork-cd, wait for CI, merge (contact the [IT team](/docs/intro#contacts) if you need access or a review)
 6. Monitor the deploy on the [Flux Web UI](https://flux.polinetwork.org)
 
 <Callout type="important" title="ARM64 images">
@@ -1811,7 +1814,7 @@ spec:
 
 2. A public hostname on the **`k3s01`** tunnel in the Cloudflare Zero Trust dashboard
    (*Networks → Tunnels*), pointing to Traefik like the existing hostnames. The tunnel
-   is managed from the dashboard, not from Git, so ask someone in the Direttivo to add it.
+   is managed from the dashboard, not from Git, so ask someone in the [Direttivo](/docs/intro#contacts) to add it.
 
 Cloudflare terminates HTTPS, so the `Ingress` only needs the plain `web` entrypoint:
 no certificates in the cluster.
@@ -1993,8 +1996,7 @@ On [auth.polinetwork.org](https://auth.polinetwork.org), under *Access → Permi
 create a permission named `<app>:access` (e.g. `uptime:access`). Then grant it to the roles
 that should use the app, under *Access → Roles*.
 
-You need `idp:permissions:write` and `idp:roles:write` for this; ask an IdP Admin
-otherwise. No new application is needed: every app behind the gateway shares the
+You need `idp:permissions:write` and `idp:roles:write` for this; ask an IdP Admin (through the [IT team](/docs/intro#contacts)) otherwise. No new application is needed: every app behind the gateway shares the
 *SSO Gateway* client.
 
 ### Add the Middleware [#add-the-middleware]
@@ -2195,7 +2197,8 @@ Make sure to [set up your access](/docs/infrastructure/getting-started/setup) to
 </Callout>
 
 The best place to start is going through the [Getting Started](/docs/infrastructure/getting-started/setup) section to get a high level overview of how things are organized.  
-If you're looking for a guide on how to achieve a specific outcome, you can look in the [Guides](/docs/infrastructure/Guides/deploy-a-new-app).
+If you're looking for a guide on how to achieve a specific outcome, you can look in the [Guides](/docs/infrastructure/Guides/deploy-a-new-app).  
+If you need access, permissions, or help, see [Contacts](/docs/intro#contacts).
 
 
 # Flux (/docs/infrastructure/getting-started/cloud-infrastructure/flux)
@@ -2308,8 +2311,9 @@ image in the manifest, and you bump them with a PR.
 
 [flux.polinetwork.org](https://flux.polinetwork.org) shows every Kustomization,
 HelmRelease and ResourceSet, with its status, last applied revision and errors.
-You log in through [auth.polinetwork.org](https://auth.polinetwork.org); only
-the Direttivo is admitted. From the UI you can **reconcile** (sync now),
+You log in through [auth.polinetwork.org](https://auth.polinetwork.org); access
+is restricted to users with the `flux:access` permission (ask the
+[IT team](/docs/intro#contacts)). From the UI you can **reconcile** (sync now),
 **suspend** and **resume** any resource.
 
 ### From the node [#from-the-node]
@@ -2574,7 +2578,8 @@ After that, Flux takes over everything inside the cluster (see [Flux](/docs/infr
 
 You rarely need this: day-to-day changes go through Flux. Run Ansible when you
 change something under `ansible/` (e.g. a K3s upgrade or a new backup target).
-Only the IT Lead group has access to the node.
+Only the IT Lead group has access to the node (contact
+the [IT team](/docs/intro#contacts) if you need a playbook run).
 
 </Callout>
 
@@ -2814,7 +2819,8 @@ Our organization leverages Terraform to manage our Azure cloud infrastructure fo
 <Callout type="warning">
 
 To run terraform commands you need to have the right permissions and credentials.
-If you are not sure about your permissions, please contact the IT department (but
+If you are not sure about your permissions, please contact the [IT team](/docs/intro#contacts)
+(but
 if you have to ask you probably shouldn't run `apply` yourself anyway).
 
 If you haven't yet set up the Azure CLI please refer to the [setup guide](/docs/infrastructure/getting-started/setup#azure-cli).
@@ -2908,7 +2914,7 @@ cloud infrastructure with Terraform.
 Our modular design, state management strategy,
 and access controls are tailored to our current operational needs and funding
 situation—but they are not set in stone. Please feel free to reach out to the
-IT department if you have any questions or suggestions.
+[IT team](/docs/intro#contacts) if you have any questions or suggestions.
 
 </Callout>
 
@@ -2952,8 +2958,7 @@ Terraform operations do not conflict with each other.
 
 Given the critical nature of our infrastructure, modifications (e.g., running
 `terraform apply`) are restricted to personnel with sufficient clearance. As an
-association, any infrastructure changes require approval from either the Head of
-the IT Department or the Directive Council. All authorization is managed through
+association, any infrastructure changes require approval from either the [IT Lead](/docs/intro#contacts) or the [Direttivo](/docs/intro#contacts). All authorization is managed through
 **Microsoft's Entra ID system**, ensuring that only properly authenticated and
 authorized users can perform these operations.
 
@@ -2971,7 +2976,8 @@ we use Azure as our cloud provider.
 
 You can find more about our benefits [here](https://www.microsoft.com/en-us/nonprofits/azure).
 
-If you have access to the adminorg account, you can check the current status of
+If you have access to the adminorg account (contact
+the [IT team](/docs/intro#contacts) if you need status information), you can check the current status of
 our Azure grant [here](https://www.microsoftazuresponsorships.com/).
 
 </Callout>
@@ -3012,7 +3018,8 @@ consistency and control.
 5. **Apply the Changes:**  
    After your changes have been reviewed and approved, merge the pull request.
    The push to `stable` runs the plans again, then waits for a maintainer to
-   approve the GitHub **`production`** environment. Once approved, it applies
+   approve the GitHub **`production`** environment (contact
+   the [IT team](/docs/intro#contacts) if you need an approval). Once approved, it applies
    `k3s` first and `legacy` second. You don't run `terraform apply` yourself.
 
 6. **Drift Detection:**  
@@ -3076,7 +3083,8 @@ manner.
 ### Alerts [#alerts]
 
 You usually don't have to go looking for problems: Prometheus evaluates alert
-rules and Alertmanager sends them to our **Telegram** alert chat. Critical alerts
+rules and Alertmanager sends them to our **Telegram** alert chat (ask
+the [IT team](/docs/intro#contacts) to be added). Critical alerts
 repeat every hour, warnings every 12 hours. Among others, you get alerted when:
 
 - the node is short on CPU, memory, disk space or inodes;
@@ -3214,7 +3222,7 @@ If it's your first time accessing the infrastructure, you'll need to set up the 
 
 <Callout type="caution">
 
-This tutorial assumes your account has the right permissions to access the infrastructure. If not, please contact the team.
+This tutorial assumes your account has the right permissions to access the infrastructure. If not, please contact the [IT team](/docs/intro#contacts).
 SSH access to the node is restricted to the **IT Lead** group.
 
 </Callout>
@@ -3240,7 +3248,7 @@ There is no kubeconfig to download: you SSH into the node and run `kubectl` ther
 
 - Enroll it in PoliNetwork's Cloudflare Zero Trust organization
   (*Preferences → Account → Login to Cloudflare Zero Trust*) and log in with your
-  PoliNetwork account. Ask the team for the organization (team) name.
+  PoliNetwork account. Ask the [IT team](/docs/intro#contacts) for the organization (team) name.
 
 - With WARP connected, SSH into the node:
 
@@ -3281,6 +3289,8 @@ polinetwork-cd repository (e.g. `web`, `backend`, `postgres`). Run
 If Cloudflare is down or the tunnel is broken, you can still reach the VM through
 **Azure Run Command** or the **Serial Console** in the Azure portal (VM `k3s01`,
 resource group `rg-polinetwork`). Use them only for emergencies.
+If you don't have Azure portal access or need help during an outage, contact the [IT team](/docs/intro#contacts)
+(and the [Direttivo](/docs/intro#contacts) for urgent incidents).
 
 </Callout>
 
@@ -3300,8 +3310,8 @@ needed for the old AKS cluster.
 
 | URL | What | Who can log in |
 |-----|------|----------------|
-| [flux.polinetwork.org](https://flux.polinetwork.org) | Flux Web UI: sync status of every app, reconcile/suspend/resume | Direttivo, via auth.polinetwork.org |
-| [monitoring.polinetwork.org](https://monitoring.polinetwork.org) | Grafana dashboards (Prometheus metrics) | Grafana accounts |
+| [flux.polinetwork.org](https://flux.polinetwork.org) | Flux Web UI: sync status of every app, reconcile/suspend/resume | Users with `flux:access`, via auth.polinetwork.org (ask the [IT team](/docs/intro#contacts)) |
+| [monitoring.polinetwork.org](https://monitoring.polinetwork.org) | Grafana dashboards (Prometheus metrics) | Grafana accounts (ask the [IT team](/docs/intro#contacts)) |
 | [status.polinetwork.org](https://status.polinetwork.org) | Uptime Kuma status page | Public |
 
 ## Port Forwarding [#port-forwarding]
@@ -3353,6 +3363,16 @@ We run our infrastructure on Azure (paid with the
 If you want to learn how it works and how to add new services, check out the
 [Infrastructure](/docs/infrastructure/Introduction) section.
 
+## Contacts [#contacts]
+
+If you need access, permissions, reviews, or help with PoliNetwork's projects or
+infrastructure, reach out to the relevant team:
+
+| Who | Email | What to contact them for |
+| --- | --- | --- |
+| **IT team** | [it@polinetwork.org](mailto:it@polinetwork.org) | Infrastructure access (Cloudflare Zero Trust, SSH/IT Lead, Azure, Key Vault), Terraform permissions and approvals, IdP Admin requests, GitHub org access and PR reviews, Flux Web UI access, Grafana accounts, Telegram alert chat, outages, technical questions, and security issues (for PoliNetwork Auth, follow its [security policy](https://github.com/PoliNetworkOrg/auth/blob/main/SECURITY.md) instead) |
+| **Direttivo** (Directive Council) | [direttivo@polinetwork.org](mailto:direttivo@polinetwork.org) | Cloudflare Tunnel public hostnames, backup restore approvals, Terraform approvals, and urgent incidents |
+
 ## Archived Projects 🗃️ [#archived-projects-️]
 
 In this section, you will find documentations for archived projects and repositories.
@@ -3365,6 +3385,8 @@ understanding past developments and decisions. [Have at it!](/docs/archive)
 
 Use the [service architecture](/docs/projects) to find which component owns the behavior you want to change.
 Start with that repository’s guide and run the smallest local setup that exercises the change.
+If you need access to the `PoliNetworkOrg` GitHub organization, a review, or help getting set up, contact
+the [IT team](/docs/intro#contacts).
 
 ## Find the right repository [#find-the-right-repository]
 

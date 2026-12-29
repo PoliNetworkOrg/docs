@@ -106,8 +106,9 @@ image in the manifest, and you bump them with a PR.
 
 [flux.polinetwork.org](https://flux.polinetwork.org) shows every Kustomization,
 HelmRelease and ResourceSet, with its status, last applied revision and errors.
-You log in through [auth.polinetwork.org](https://auth.polinetwork.org); only
-the Direttivo is admitted. From the UI you can **reconcile** (sync now),
+You log in through [auth.polinetwork.org](https://auth.polinetwork.org); access
+is restricted to users with the \`flux:access\` permission (ask the
+[IT team](/docs/intro#contacts)). From the UI you can **reconcile** (sync now),
 **suspend** and **resume** any resource.
 
 ### From the node [#from-the-node]
@@ -169,8 +170,9 @@ different image over time, so Flux resolves it to a **digest** and deploys that
 digest. When the digest changes, the app rolls out the new image.`},{heading:`automatic-image-updates`,content:`The pieces, all in polinetwork-cd:`},{heading:`automatic-image-updates`,content:"`infrastructure/image-automation/image-providers.yaml`: one\n`ResourceSetInputProvider` per image, which reads the `latest` tag and its digest."},{heading:`automatic-image-updates`,content:"`infrastructure/image-automation/receiver.yaml`: a Flux `Receiver` called by\nthe PoliNetworkOrg organization webhook on `package` events, at\n`flux-webhook.polinetwork.org`. The webhook's HMAC signature is its only\nauthentication. If the webhook doesn't fire, the providers poll every 6 hours anyway."},{heading:`automatic-image-updates`,content:"`clusters/k3s/apps/<app>.yaml`: for apps with automatic updates this is a\n`ResourceSet` instead of a plain Kustomization. It generates the app's\nKustomization with an `images` override that pins the digest."},{heading:`automatic-image-updates`,content:`Apps that don't need automatic updates (databases, monitoring, ...) pin their
 image in the manifest, and you bump them with a PR.`},{heading:`web-ui`,content:`flux.polinetwork.org shows every Kustomization,
 HelmRelease and ResourceSet, with its status, last applied revision and errors.
-You log in through auth.polinetwork.org; only
-the Direttivo is admitted. From the UI you can **reconcile** (sync now),
+You log in through auth.polinetwork.org; access
+is restricted to users with the \`flux:access\` permission (ask the
+IT team). From the UI you can **reconcile** (sync now),
 **suspend** and **resume** any resource.`},{heading:`from-the-node`,content:"The `flux` CLI isn't installed on the node, but the Flux resources are regular\nKubernetes objects:"},{heading:`from-the-node`,content:`To stop Flux from touching an app while you debug it by hand, **suspend** its
 Kustomization from the Web UI. Remember to **resume** it afterwards: a suspended
 app also stops receiving image updates.`},{heading:`references`,content:`Flux Documentation`},{heading:`references`,content:`Flux Operator Documentation`},{heading:`references`,content:`ResourceSets`},{heading:`references`,content:`PoliNetwork-CD Repository`}],headings:[{id:`what-is-flux`,content:`What is Flux?`},{id:`repository-layout`,content:`Repository layout`},{id:`clustersk3s`,content:"`clusters/k3s`"},{id:`platform-components-infrastructure`,content:"Platform components (`infrastructure/`)"},{id:`automatic-image-updates`,content:`Automatic image updates`},{id:`day-to-day`,content:`Day-to-day`},{id:`web-ui`,content:`Web UI`},{id:`from-the-node`,content:`From the node`},{id:`references`,content:`References`}]},o=[{depth:2,url:`#what-is-flux`,title:(0,n.jsx)(n.Fragment,{children:`What is Flux?`})},{depth:2,url:`#repository-layout`,title:(0,n.jsx)(n.Fragment,{children:`Repository layout`})},{depth:3,url:`#clustersk3s`,title:(0,n.jsx)(n.Fragment,{children:(0,n.jsx)(`code`,{children:`clusters/k3s`})})},{depth:3,url:`#platform-components-infrastructure`,title:(0,n.jsxs)(n.Fragment,{children:[`Platform components (`,(0,n.jsx)(`code`,{children:`infrastructure/`}),`)`]})},{depth:2,url:`#automatic-image-updates`,title:(0,n.jsx)(n.Fragment,{children:`Automatic image updates`})},{depth:2,url:`#day-to-day`,title:(0,n.jsx)(n.Fragment,{children:`Day-to-day`})},{depth:3,url:`#web-ui`,title:(0,n.jsx)(n.Fragment,{children:`Web UI`})},{depth:3,url:`#from-the-node`,title:(0,n.jsx)(n.Fragment,{children:`From the node`})},{depth:2,url:`#references`,title:(0,n.jsx)(n.Fragment,{children:`References`})}];function s(e){let t={a:`a`,code:`code`,h2:`h2`,h3:`h3`,li:`li`,p:`p`,pre:`pre`,span:`span`,strong:`strong`,table:`table`,tbody:`tbody`,td:`td`,th:`th`,thead:`thead`,tr:`tr`,ul:`ul`,...e.components},{Callout:r,Mermaid:i}=t;return r||l(`Callout`,!0),i||l(`Mermaid`,!0),(0,n.jsxs)(n.Fragment,{children:[(0,n.jsx)(t.h2,{id:`what-is-flux`,children:`What is Flux?`}),`
@@ -245,8 +247,9 @@ image in the manifest, and you bump them with a PR.`}),`
 `,(0,n.jsx)(t.h3,{id:`web-ui`,children:`Web UI`}),`
 `,(0,n.jsxs)(t.p,{children:[(0,n.jsx)(t.a,{href:`https://flux.polinetwork.org`,children:`flux.polinetwork.org`}),` shows every Kustomization,
 HelmRelease and ResourceSet, with its status, last applied revision and errors.
-You log in through `,(0,n.jsx)(t.a,{href:`https://auth.polinetwork.org`,children:`auth.polinetwork.org`}),`; only
-the Direttivo is admitted. From the UI you can `,(0,n.jsx)(t.strong,{children:`reconcile`}),` (sync now),
+You log in through `,(0,n.jsx)(t.a,{href:`https://auth.polinetwork.org`,children:`auth.polinetwork.org`}),`; access
+is restricted to users with the `,(0,n.jsx)(t.code,{children:`flux:access`}),` permission (ask the
+`,(0,n.jsx)(t.a,{href:`/docs/intro#contacts`,children:`IT team`}),`). From the UI you can `,(0,n.jsx)(t.strong,{children:`reconcile`}),` (sync now),
 `,(0,n.jsx)(t.strong,{children:`suspend`}),` and `,(0,n.jsx)(t.strong,{children:`resume`}),` any resource.`]}),`
 `,(0,n.jsx)(t.h3,{id:`from-the-node`,children:`From the node`}),`
 `,(0,n.jsxs)(t.p,{children:[`The `,(0,n.jsx)(t.code,{children:`flux`}),` CLI isn't installed on the node, but the Flux resources are regular

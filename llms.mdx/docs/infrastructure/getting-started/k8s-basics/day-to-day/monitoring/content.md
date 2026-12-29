@@ -5,7 +5,8 @@
 ### Alerts [#alerts]
 
 You usually don't have to go looking for problems: Prometheus evaluates alert
-rules and Alertmanager sends them to our **Telegram** alert chat. Critical alerts
+rules and Alertmanager sends them to our **Telegram** alert chat (ask
+the [IT team](/docs/intro#contacts) to be added). Critical alerts
 repeat every hour, warnings every 12 hours. Among others, you get alerted when:
 
 - the node is short on CPU, memory, disk space or inodes;
