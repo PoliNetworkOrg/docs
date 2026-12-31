@@ -1,0 +1,5 @@
+import{i}from"./rolldown-runtime-9C0vUP4u.js";import{t}from"./jsx-runtime-B8Auo21N.js";var n=i(t()),r={title:`emoji`},e=`Le emoji, se usate, sono consentite solo quelle di Unicode 11 in giù (11,10,9, ecc...) per questioni di retrocompatibilità.
+Sito ufficiale delle emoji di Unicode https://emojipedia.org/unicode-11.0/
+`,a={contents:[{heading:void 0,content:`Le emoji, se usate, sono consentite solo quelle di Unicode 11 in giù (11,10,9, ecc...) per questioni di retrocompatibilità.
+Sito ufficiale delle emoji di Unicode https://emojipedia.org/unicode-11.0/`}],headings:[]},o=[];function s(i){let t={a:`a`,p:`p`,...i.components};return n.jsxs(t.p,{children:[`Le emoji, se usate, sono consentite solo quelle di Unicode 11 in giù (11,10,9, ecc...) per questioni di retrocompatibilità.
+Sito ufficiale delle emoji di Unicode `,n.jsx(t.a,{href:`https://emojipedia.org/unicode-11.0/`,children:`https://emojipedia.org/unicode-11.0/`})]})}function c(i={}){let{wrapper:t}=i.components||{};return t?n.jsx(t,{...i,children:n.jsx(s,{...i})}):s(i)}export{e as _markdown,c as default,r as frontmatter,a as structuredData,o as toc};

@@ -1,0 +1,1 @@
+export{t as fetchClient}from"./fetch-Cetl3JSG.js";
