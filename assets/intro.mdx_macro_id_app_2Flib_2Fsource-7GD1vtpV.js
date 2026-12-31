@@ -5,8 +5,8 @@ to provide a somewhat comprehensive guide to many of PoliNetwork's projects.
 
 ## Projects [#projects]
 
-The [service architecture](/docs/projects) explains how the public site, dashboard, bot, identity provider,
-backend, and shortener work together. Use [Contributing across repositories](/docs/projects/contributing)
+The [service architecture](/docs/projects) covers PoliNetwork's active repositories and how the core
+services work together. Use [Contributing across repositories](/docs/projects/contributing)
 to find the right repo and local setup for a change.
 
 ## Infrastructure [#infrastructure]
@@ -34,8 +34,8 @@ These projects are no longer actively maintained or have been deprecated. Howeve
 the documentation is preserved for reference purposes and can be valuable for
 understanding past developments and decisions. [Have at it!](/docs/archive)
 `,a={contents:[{heading:`introduction`,content:`Welcome to PoliNetwork's technical documentation! This documentation is intended
-to provide a somewhat comprehensive guide to many of PoliNetwork's projects.`},{heading:`projects`,content:`The service architecture explains how the public site, dashboard, bot, identity provider,
-backend, and shortener work together. Use Contributing across repositories
+to provide a somewhat comprehensive guide to many of PoliNetwork's projects.`},{heading:`projects`,content:`The service architecture covers PoliNetwork's active repositories and how the core
+services work together. Use Contributing across repositories
 to find the right repo and local setup for a change.`},{heading:`infrastructure`,content:`We run our infrastructure on Azure (paid with the
 Microsoft Azure Sponsorship).`},{heading:`infrastructure`,content:`If you want to learn how it works and how to add new services, check out the
 Infrastructure section.`},{heading:`contacts`,content:`If you need access, permissions, reviews, or help with PoliNetwork's projects or
@@ -48,8 +48,8 @@ understanding past developments and decisions. Have at it!`}],headings:[{id:`int
 `,(0,n.jsx)(t.p,{children:`Welcome to PoliNetwork's technical documentation! This documentation is intended
 to provide a somewhat comprehensive guide to many of PoliNetwork's projects.`}),`
 `,(0,n.jsx)(t.h2,{id:`projects`,children:`Projects`}),`
-`,(0,n.jsxs)(t.p,{children:[`The `,(0,n.jsx)(t.a,{href:`/docs/projects`,children:`service architecture`}),` explains how the public site, dashboard, bot, identity provider,
-backend, and shortener work together. Use `,(0,n.jsx)(t.a,{href:`/docs/projects/contributing`,children:`Contributing across repositories`}),`
+`,(0,n.jsxs)(t.p,{children:[`The `,(0,n.jsx)(t.a,{href:`/docs/projects`,children:`service architecture`}),` covers PoliNetwork's active repositories and how the core
+services work together. Use `,(0,n.jsx)(t.a,{href:`/docs/projects/contributing`,children:`Contributing across repositories`}),`
 to find the right repo and local setup for a change.`]}),`
 `,(0,n.jsx)(t.h2,{id:`infrastructure`,children:`Infrastructure`}),`
 `,(0,n.jsxs)(t.p,{children:[`We run our infrastructure on Azure (paid with the

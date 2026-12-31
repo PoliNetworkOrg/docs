@@ -7,8 +7,8 @@ to provide a somewhat comprehensive guide to many of PoliNetwork's projects.
 
 ## Projects [#projects]
 
-The [service architecture](/docs/projects) explains how the public site, dashboard, bot, identity provider,
-backend, and shortener work together. Use [Contributing across repositories](/docs/projects/contributing)
+The [service architecture](/docs/projects) covers PoliNetwork's active repositories and how the core
+services work together. Use [Contributing across repositories](/docs/projects/contributing)
 to find the right repo and local setup for a change.
 
 ## Infrastructure [#infrastructure]
@@ -3580,6 +3580,15 @@ the [IT team](/docs/intro#contacts).
 | A public page layout, fixed page copy, or translation | **web** | For managed content, authorized editors can update the value in **admin**. Changing its schema or the way it is edited may involve **backend** and **admin**. |
 | Sign-in, account linking, an OIDC claim, or the permission catalog | **auth** | Check the clients that consume the changed claim or permission. For a dashboard access change, test the API decision in **backend** and what **admin** shows. |
 | A short-link redirect, alias, statistic, or REST operation | **polinet.cc** | Coordinate with REST clients if the contract changes. Involve **auth** if the operator sign-in or permission contract needs to change. |
+| Integrating a new service with Auth | **auth** | Start from Auth’s [service integration guide](https://github.com/PoliNetworkOrg/auth/blob/main/docs/service-integration-guide.md): use an OIDC library for user sign-in, and **auth-kit** if the service needs service tokens or API token verification. |
+| The shared Auth TypeScript SDK (`@polinetwork/auth-kit`) | **auth-kit** | Coordinate with **auth** if the IdP contract or claims change, and update consuming services when publishing a new `@polinetwork/auth-kit` release. |
+| CIE PDF signing on desktop (`esign` service or GPUI app) | **esign** | Involve **admin** and **backend** if the loopback signing flow or PAdES digest contract changes. |
+| Live presentation polls, wheels, lotteries, or quizzes | **live-audience** | Involve **auth** if required roles/permissions change, or **backend** if the internal mailer endpoint changes. |
+| The restyled Vaultwarden web client | **vault** | Keep compatibility with the upstream Bitwarden/Vaultwarden client API and OIDC sign-in. |
+| Free classroom search (`aule.polinetwork.org`), its data API, or scrapers | **aule** | The frontend deploys to GitHub Pages, while the Cloudflare workers (`workers/api`, `workers/cron`) and scheduled workflows that fetch occupancy, opening hours, and photos are deployed separately. |
+| Admission rankings UI, scraper/parser, or ranking data | **Rankings** / **rankings-backend-go** | Changes to the JSON schema in **rankings-backend-go** affect **rankings-data** and the **Rankings** frontend. |
+| WeBeep desktop/mobile sync apps (prototype) | **webeep-sync** | Changes to the core or its TypeScript interface affect both the desktop (Tauri) and mobile (Expo) apps. |
+| Liquid-glass UI lib, AI presentation skills, or technical docs | **glass** / **skills** / **docs** | Standalone repositories; update **docs** when service boundaries or operational procedures change. |
 
 ## Set up the project you need [#set-up-the-project-you-need]
 
@@ -3591,6 +3600,14 @@ the [IT team](/docs/intro#contacts).
 | **web** | Use the README’s pnpm setup. For Backend-rendered pages, use local Backend and an Auth `website` service client with `backend:public:read`. Keep the Italian and English message keys in sync. Run `pnpm check`, `pnpm typecheck`, and `pnpm test`. | [Development setup](https://github.com/PoliNetworkOrg/web/blob/main/README.md#development) · [Website guides](https://github.com/PoliNetworkOrg/web/blob/main/GUIDES.md) |
 | **auth** | Use Vite+ and the local Compose database. The seeded personas let you test common sign-in and permission cases. Use the full stack for changes that affect another application’s sign-in or access. | [Auth contributing guide](https://github.com/PoliNetworkOrg/auth/blob/main/CONTRIBUTING.md) |
 | **polinet.cc** | Use Node and pnpm, a disposable PostgreSQL database, and a local session secret. Use the repository’s env template for runtime settings. Test REST changes against the ts-rest contract and follow the existing pg-mem test pattern. Run `pnpm check`, `pnpm test`, and `pnpm build`. | [Commands and configuration](https://github.com/PoliNetworkOrg/polinet.cc/blob/main/AGENTS.md#commands) · [Test guidance](https://github.com/PoliNetworkOrg/polinet.cc/blob/main/AGENTS.md#tests) |
+| **auth-kit** | Use pnpm (Node ≥ 20.19 or Bun). Run `pnpm check`, `pnpm typecheck`, `pnpm test`, and `pnpm build`. | [Auth Kit README](https://github.com/PoliNetworkOrg/auth-kit/blob/main/README.md) · [IdP contract](https://github.com/PoliNetworkOrg/auth-kit/blob/main/docs/contract.md) |
+| **esign** | Go for the loopback signing service (`cmd/esign`) and Rust/GPUI for the desktop app (`gui/`). Run `go test ./...` and `go run ./cmd/esign --dev --soft` (uses a development key, no CIE or reader needed); follow the technical guide for platform PKCS#11 / CIE setup and builds. | [Technical docs](https://github.com/PoliNetworkOrg/esign/blob/main/docs/TECHNICAL.md) |
+| **live-audience** | Use pnpm; copy `.env.example` to `.env` with `DEV_LOGIN=1` to run locally without Auth. Run `pnpm dev` and validate with `pnpm check`, `pnpm typecheck`, `pnpm test`, and `pnpm build`. | [Live Audience README](https://github.com/PoliNetworkOrg/live-audience/blob/main/README.md) |
+| **vault** | Use pnpm against a local Vaultwarden instance (started via Docker Compose), optionally populating it with `pnpm seed` and `pnpm seed:org`. Run `pnpm check`, `pnpm typecheck`, `pnpm test`, and `pnpm build`. | [Vault README](https://github.com/PoliNetworkOrg/vault/blob/main/README.md) |
+| **aule** | Use Node 22.18+ and pnpm (`pnpm install --frozen-lockfile`). Run `pnpm dev`, `pnpm lint`, `pnpm typecheck`, `pnpm test`, and `pnpm build`. | [Aule README](https://github.com/PoliNetworkOrg/aule/blob/main/README.md) |
+| **Rankings** | Use pnpm (`pnpm dev`, `pnpm check`, `pnpm typecheck`, `pnpm test`, `pnpm build`). For scraper/parser changes, use Go in **rankings-backend-go**. | [Rankings README](https://github.com/PoliNetworkOrg/Rankings/blob/main/README.md) · [Backend README](https://github.com/PoliNetworkOrg/rankings-backend-go/blob/main/README.md) |
+| **webeep-sync** | **Prototype:** install pinned Node, pnpm, and Rust via `mise install`, then run `mise run check`. Pick an issue from the project board before larger changes. | [Contributing guide](https://github.com/PoliNetworkOrg/webeep-sync/blob/main/CONTRIBUTING.md) · [Project docs](https://github.com/PoliNetworkOrg/webeep-sync/blob/main/docs/README.md) |
+| **glass** / **skills** / **docs** | Standalone repos (`glass` and `docs` use pnpm; `skills` is a Markdown/content repo). Follow each repository's README. | [Glass](https://github.com/PoliNetworkOrg/glass/blob/main/README.md) · [Skills](https://github.com/PoliNetworkOrg/skills/blob/main/README.md) · [Docs](https://github.com/PoliNetworkOrg/docs/blob/main/README.md) |
 
 The Auth guide walks through registering Backend and Admin together and verifying a signed-in request. For Web or
 Telegram, register a separate development service client using Auth’s service integration guide. Use synthetic data,
@@ -3637,6 +3654,24 @@ through its own API and database.
 | [web](https://github.com/PoliNetworkOrg/web) | The public site at `polinetwork.org`. Owns pages, layout, fixed Italian and English copy, and public forms. It renders managed content fetched from Backend. | [Website README](https://github.com/PoliNetworkOrg/web/blob/main/README.md) |
 | [auth](https://github.com/PoliNetworkOrg/auth) | The OpenID Connect (OIDC) identity provider. Owns user accounts, linked identities such as Telegram, passkeys, roles and permissions, application registration, and token issuance. | [Auth README](https://github.com/PoliNetworkOrg/auth/blob/main/README.md) |
 | [polinet.cc](https://github.com/PoliNetworkOrg/polinet.cc) | The URL shortener. Owns public redirects, aliases, click statistics, the link-management dashboard, and access to its REST API. It stores shortener data in its own PostgreSQL database. | [Shortener architecture](https://github.com/PoliNetworkOrg/polinet.cc/blob/main/AGENTS.md#layout) |
+| [auth-kit](https://github.com/PoliNetworkOrg/auth-kit) | Shared TypeScript SDK (`@polinetwork/auth-kit`) for integrating Node and Bun services with `auth.polinetwork.org`, including the IdP contract, access snapshots, and signed identity events. | [Auth Kit README](https://github.com/PoliNetworkOrg/auth-kit/blob/main/README.md) · [IdP contract](https://github.com/PoliNetworkOrg/auth-kit/blob/main/docs/contract.md) |
+| [esign](https://github.com/PoliNetworkOrg/esign) | Local CIE PDF signing service (Go) and desktop UI (Rust GPUI) for Windows, macOS, and Linux. Signs PAdES digests prepared by Backend when triggered from Admin; the CIE PIN stays on the user's machine. | [eSign README](https://github.com/PoliNetworkOrg/esign/blob/main/README.en.md) · [Technical docs](https://github.com/PoliNetworkOrg/esign/blob/main/docs/TECHNICAL.md) |
+| [live-audience](https://github.com/PoliNetworkOrg/live-audience) | Live audience engagement tool at `live.polinetwork.org` (polls, word clouds, prize wheel, lottery, and quizzes for presentations). Anyone with a PoliNetwork account can sign in through Auth (`socio` is only required for Soci-only activities, and `live-audience:admin` for admin pages); it stores its own SQLite data and sends Secret Santa emails through Backend. | [Live Audience README](https://github.com/PoliNetworkOrg/live-audience/blob/main/README.md) |
+| [vault](https://github.com/PoliNetworkOrg/vault) | PoliNetwork's restyled web client for Vaultwarden (`vaultbeta.polinetwork.org`), talking to an unmodified Vaultwarden server (`vault.polinetwork.org`) over the Bitwarden client API with client-side decryption and OIDC sign-in. | [Vault README](https://github.com/PoliNetworkOrg/vault/blob/main/README.md) |
+
+## Standalone apps and shared tools [#standalone-apps-and-shared-tools]
+
+These active repositories run independently of the core Backend/Admin stack (on GitHub Pages, as desktop/mobile apps, or as shared libraries and content):
+
+| Repository | What belongs there | Where to start |
+| --- | --- | --- |
+| [aule](https://github.com/PoliNetworkOrg/aule) | Free classroom finder for Politecnico di Milano at `aule.polinetwork.org` (search rooms, buildings, courses, and professors). Holds the frontend (GitHub Pages), Cloudflare workers (`workers/api`, `workers/cron`) deployed separately, and workflows that fetch occupancy, opening hours, and photos. | [Aule README](https://github.com/PoliNetworkOrg/aule/blob/main/README.md) |
+| [Rankings](https://github.com/PoliNetworkOrg/Rankings) | Politecnico di Milano admission rankings (*graduatorie*) web app at `rankings.polinetwork.org`. Fetches JSON snapshots from `rankings-data` at runtime. | [Rankings README](https://github.com/PoliNetworkOrg/Rankings/blob/main/README.md) |
+| [rankings-backend-go](https://github.com/PoliNetworkOrg/rankings-backend-go) · [rankings-data](https://github.com/PoliNetworkOrg/rankings-data) | Go scraper/parser CLI and scheduled data store that download Politecnico di Milano ranking pages and publish the JSON read by `Rankings`. | [Rankings Backend README](https://github.com/PoliNetworkOrg/rankings-backend-go/blob/main/README.md) · [Data store](https://github.com/PoliNetworkOrg/rankings-data) |
+| [webeep-sync](https://github.com/PoliNetworkOrg/webeep-sync) | **Prototype (active development):** successor WeBeep apps for Politecnico di Milano — desktop app (Tauri 2, React, Rust) to sync course files and mobile app (React Native, Expo) to browse them offline. There is nothing to install yet; students looking for the working desktop app should use the [original release](https://github.com/toto04/webeep-sync/releases). | [Project docs](https://github.com/PoliNetworkOrg/webeep-sync/blob/main/docs/README.md) · [Contributing](https://github.com/PoliNetworkOrg/webeep-sync/blob/main/CONTRIBUTING.md) |
+| [glass](https://github.com/PoliNetworkOrg/glass) | Shared `@polinetwork/glass` WebGL2/CSS liquid-glass UI library. | [Glass README](https://github.com/PoliNetworkOrg/glass/blob/main/README.md) |
+| [skills](https://github.com/PoliNetworkOrg/skills) | AI agent skills (`polinetwork-slides`, `polinetwork-content-slides`) for PoliNetwork presentations and content. | [Skills README](https://github.com/PoliNetworkOrg/skills/blob/main/README.md) |
+| [docs](https://github.com/PoliNetworkOrg/docs) | This technical documentation site at `docs.polinetwork.org` (Fumadocs on React Router, deployed to GitHub Pages). | [Docs README](https://github.com/PoliNetworkOrg/docs/blob/main/README.md) |
 
 ## How requests flow [#how-requests-flow]
 
@@ -3677,6 +3712,8 @@ and the shortener maps `polinetcc:read` and `polinetcc:write` to its local viewe
 authenticated deployment send shortener-issued API tokens to the REST API. The shortener publishes its API
 documentation at `/api` and its OpenAPI schema at `/openapi.json`. [Shortener deployment notes](https://github.com/PoliNetworkOrg/polinet.cc/blob/main/AGENTS.md#deployment-and-other-repositories) ·
 [REST contract source](https://github.com/PoliNetworkOrg/polinet.cc/blob/main/packages/contract/src/contract.ts)
+
+**Other connected apps and clients.** `live-audience` signs participants and admins in through Auth (with `DEV_LOGIN=1` for local development) and sends Secret Santa emails through Backend's internal mailer endpoint. `esign` runs locally on `127.0.0.1:47321`: Admin opens it in a popup to sign a PAdES digest prepared by Backend using the user's CIE card. `vault` talks directly to Vaultwarden's client API and relies on Vaultwarden's OIDC sign-in through Auth. New services start from Auth’s [service integration guide](https://github.com/PoliNetworkOrg/auth/blob/main/docs/service-integration-guide.md): use an OIDC library to sign people in, and `@polinetwork/auth-kit` to get service tokens or to verify access tokens in an API.
 
 ## Example: a Freshman Telegram Hub link [#example-a-freshman-telegram-hub-link]
 
