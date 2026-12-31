@@ -10,7 +10,7 @@ Production runs on a single VM, **`k3s01`**, created by Terraform
 |---|---|
 | Size | `Standard_E2ps_v6` (ARM64), West Europe, zone 1 |
 | OS | Debian 13 ARM64 |
-| Private IP | `10.43.1.4` (the public IP is outbound-only) |
+| Private IP | `10.43.1.4` (NSG denies all inbound traffic except WireGuard UDP 48726) |
 | Kubernetes | K3s, single server node, pinned version (see `ansible/vars/main.yml`) |
 | Admin user | `pnadmin` |
 
@@ -46,6 +46,7 @@ The provisioning playbook (`ansible/playbooks/provision.yml`) applies these role
 | `security` | SSH hardening (keys and Cloudflare Access certificates only), Debian security updates via `unattended-upgrades` (no automatic reboot), `nftables` host firewall |
 | `storage` | Formats and mounts the data disks, creates `/srv/*/volumes` |
 | `k3s` | Installs the pinned K3s binary (checked by SHA-256) and its configuration, waits for the node to be `Ready` |
+| `logs` | Bounds `systemd-journald` log retention, removes `rsyslog`, and prunes old Pod logs |
 | `backup` | Installs the encrypted backup scripts and their systemd timers (see [Backups](/docs/infrastructure/Guides/backups)) |
 | `flux` | Installs the pinned Flux Operator and the `FluxInstance` that syncs `clusters/k3s` from the `main` branch |
 
@@ -66,9 +67,11 @@ After that, Flux takes over everything inside the cluster (see [Flux](/docs/infr
 
 ### Security guardrails [#security-guardrails]
 
-- The VM's public IP is outbound-only: the NSG denies all inbound traffic. The
-  host firewall also drops everything except the node itself, cluster traffic,
-  and SSH from private ranges (WARP sessions arrive from the `cloudflared` pods).
+- The NSG denies all inbound traffic except WireGuard (`UDP 48726`), which the
+  CNI portmap plugin DNATs to the `wg-portal` Pod before the `nftables` input
+  hook. The host firewall drops everything else except the node itself, cluster
+  traffic, and SSH from private ranges (WARP sessions arrive from the
+  `cloudflared` pods).
 - Pods cannot reach the Azure Instance Metadata Service (`169.254.169.254`), so
   they can't borrow the VM's managed identities.
 - An admission policy rejects pods using `hostNetwork`, `hostPID` or `hostIPC`
@@ -119,10 +122,13 @@ Run Command parameters.
 
 ### CI [#ci]
 
-The **Ansible** workflow in polinetwork-cd runs on every pull request that
-touches `ansible/`, `clusters/k3s/`, `infrastructure/`, `apps/` or `tests/`. It
-runs `ansible-lint`, `shellcheck`, a playbook syntax check, `kustomize build` on
-every Flux path and the manifest tests in `tests/`. It does **not** touch the VM.
+The **Ansible** workflow in polinetwork-cd runs on every pull request and push
+to `main` that touches `ansible/`, `clusters/k3s/`, `infrastructure/`, `apps/`
+or `tests/`. It runs `shellcheck` on the operator scripts and the rendered
+control-plane backup script, checks playbook syntax, runs `kustomize build` on
+`clusters/k3s`, the platform Kustomizations (`security`, `storage`, `traefik`,
+`defguard`, `wg-portal`), and every folder under `apps/`, and runs the manifest
+tests in `tests/`. It does **not** touch the VM.
 
 ### Upgrading K3s [#upgrading-k3s]
 

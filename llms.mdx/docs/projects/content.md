@@ -53,7 +53,7 @@ requests the corresponding role change from Auth. [Backend authentication](https
 and the shortener maps `polinetcc:read` and `polinetcc:write` to its local viewer and admin roles. API clients in an
 authenticated deployment send shortener-issued API tokens to the REST API. The shortener publishes its API
 documentation at `/api` and its OpenAPI schema at `/openapi.json`. [Shortener deployment notes](https://github.com/PoliNetworkOrg/polinet.cc/blob/main/AGENTS.md#deployment-and-other-repositories) ·
-[REST contract source](https://github.com/PoliNetworkOrg/polinet.cc/blob/main/src/lib/contract.ts)
+[REST contract source](https://github.com/PoliNetworkOrg/polinet.cc/blob/main/packages/contract/src/contract.ts)
 
 ## Example: a Freshman Telegram Hub link [#example-a-freshman-telegram-hub-link]
 

@@ -1,5 +1,16 @@
 # Protect an App with SSO (/docs/infrastructure/Guides/protect-an-app-with-sso)
 
+<Callout type="warning" title="Not deployed yet">
+
+The shared SSO gateway (`infrastructure-sso`) is tracked in
+[`polinetwork-cd#34`](https://github.com/PoliNetworkOrg/polinetwork-cd/pull/34)
+and is not deployed on `main` yet. **Do not follow this guide until that PR is
+merged**—adding `dependsOn: infrastructure-sso` will prevent Flux from
+reconciling your app. For the pattern currently running in production, see the
+per-app `oauth2-proxy` setup in `apps/gatus/` in `polinetwork-cd`.
+
+</Callout>
+
 ## Introduction [#introduction]
 
 This guide puts an app behind the [SSO gateway](/docs/infrastructure/getting-started/cloud-infrastructure/sso):
@@ -23,11 +34,11 @@ the namespace is `<k8s-namespace>` and the permission is `<app>:access`.
 ### Create the permission [#create-the-permission]
 
 On [auth.polinetwork.org](https://auth.polinetwork.org), under *Access → Permissions*,
-create a permission named `<app>:access` (e.g. `uptime:access`). Then grant it to the roles
+create a permission named `<app>:access` (e.g. `myapp:access`). Then grant it to the roles
 that should use the app, under *Access → Roles*.
 
-You need `idp:permissions:write` and `idp:roles:write` for this; ask an IdP Admin (through the [IT team](/docs/intro#contacts)) otherwise. No new application is needed: every app behind the gateway shares the
-*SSO Gateway* client.
+You need `idp:permissions:write` and `idp:roles:write` for this; ask an IdP Admin (through the [IT team](/docs/intro#contacts)) otherwise. No new application
+is needed: every app behind the gateway shares the *SSO Gateway* client.
 
 ### Add the Middleware [#add-the-middleware]
 
@@ -101,9 +112,9 @@ metadata:
 
 The annotation applies to every host and path of that `Ingress`. Anything that must stay
 public (a status page, a webhook, a health endpoint) goes in a **separate** `Ingress`
-without the SSO Middleware. List only the paths intended to be public. In the Uptime Kuma
-example, `uptime.polinetwork.org` required `uptime:access`, while `status.polinetwork.org`
-matched only its public routes.
+without the SSO Middleware. List only the paths intended to be public—for example,
+keeping an internal dashboard protected on one host while serving a public status page
+on another.
 
 ### Admit only Traefik [#admit-only-traefik]
 

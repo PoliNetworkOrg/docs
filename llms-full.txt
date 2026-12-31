@@ -1,3 +1,42 @@
+# PoliNetwork's Technical Documentation (/docs/intro)
+
+## Introduction [#introduction]
+
+Welcome to PoliNetwork's technical documentation! This documentation is intended
+to provide a somewhat comprehensive guide to many of PoliNetwork's projects.
+
+## Projects [#projects]
+
+The [service architecture](/docs/projects) explains how the public site, dashboard, bot, identity provider,
+backend, and shortener work together. Use [Contributing across repositories](/docs/projects/contributing)
+to find the right repo and local setup for a change.
+
+## Infrastructure [#infrastructure]
+
+We run our infrastructure on Azure (paid with the
+[Microsoft Azure Sponsorship](https://www.microsoftazuresponsorships.com/)).
+
+If you want to learn how it works and how to add new services, check out the
+[Infrastructure](/docs/infrastructure/Introduction) section.
+
+## Contacts [#contacts]
+
+If you need access, permissions, reviews, or help with PoliNetwork's projects or
+infrastructure, reach out to the relevant team:
+
+| Who | Email | What to contact them for |
+| --- | --- | --- |
+| **IT team** | [it@polinetwork.org](mailto:it@polinetwork.org) | **Access & permissions:** Cloudflare Zero Trust, SSH (`IT Lead`), Azure, Key Vault, IdP Admin requests (including Flux `flux:access` and Grafana), GitHub org access, Telegram alert chat. **Engineering:** Terraform permissions/approvals, PR reviews, outages, technical questions, and security issues (for PoliNetwork Auth, follow its [security policy](https://github.com/PoliNetworkOrg/auth/blob/main/SECURITY.md) instead). |
+| **Direttivo** (Directive Council) | [direttivo@polinetwork.org](mailto:direttivo@polinetwork.org) | Cloudflare Tunnel public hostnames, backup restore approvals, Terraform approvals, and urgent incidents. |
+
+## Archived Projects 🗃️ [#archived-projects-️]
+
+In this section, you will find documentation for archived projects and repositories.
+These projects are no longer actively maintained or have been deprecated. However,
+the documentation is preserved for reference purposes and can be valuable for
+understanding past developments and decisions. [Have at it!](/docs/archive)
+
+
 # caratteristiche (/docs/archive/app/design/calendario/caratteristiche)
 
 Divisione accademico-personale per tenere ordine
@@ -902,7 +941,7 @@ https://marketplace.visualstudio.com/items?itemName=naumovs.color-highlight
 
 # Archived Projects 🗃️ (/docs/archive)
 
-In this section, you will find documentations for archived projects and repositories.
+In this section, you will find documentation for archived projects and repositories.
 These projects are no longer actively maintained or have been deprecated. However,
 the documentation is preserved for reference purposes and can be valuable for
 understanding past developments and decisions.
@@ -940,7 +979,7 @@ We have two Key Vaults, one per trust boundary:
 | Key Vault | `ClusterSecretStore` | Contains | Namespaces allowed to read it |
 |-----------|---------------------|----------|-------------------------------|
 | `kv-pn-apps` | `kv-pn-apps` | Application secrets (DB passwords, API keys, OAuth clients, ...) | The app namespaces listed in the store |
-| `kv-pn-infra` | `kv-pn-infra` | Platform secrets (tunnel token, Flux webhook token, backup key, ...) | `cloudflared`, `flux-system` |
+| `kv-pn-infra` | `kv-pn-infra` | Platform secrets (tunnel token, Flux webhook token, backup key, ...) | `cloudflared`, `defguard`, `flux-system`, `wg-portal` |
 
 ESO reads Key Vault through workload identity federation: no Azure password or
 key is stored in the cluster.
@@ -1302,8 +1341,8 @@ There are two storage classes, one per data disk:
 
 | Storage class | Disk | Path on the node | Use it for |
 |---------------|------|------------------|------------|
-| `fast` | Premium SSD v2, 64 GB | `/srv/fast/volumes/<namespace>/<pvc>/` | Latency-sensitive databases (today: PostgreSQL and the Redis instances) |
-| `standard` (default) | Standard SSD, 128 GB | `/srv/standard/volumes/<namespace>/<pvc>/` | Everything else (today: InfluxDB, Prometheus, Grafana, Uptime Kuma) |
+| `fast` | Premium SSD v2, 64 GB | `/srv/fast/volumes/<namespace>/<pvc>/` | Latency-sensitive databases and status checks (today: PostgreSQL, `redis`, `bot-ts` Redis, Gatus) |
+| `standard` (default) | Standard SSD, 128 GB | `/srv/standard/volumes/<namespace>/<pvc>/` | Everything else (today: InfluxDB, Prometheus, Grafana, Vaultwarden, Live Audience, `admin` Redis; Defguard volumes are also kept while disabled) |
 
 <Callout type="important">
 
@@ -1433,7 +1472,7 @@ Two systemd timers on the node, installed by Ansible (`ansible/roles/backup`), b
 
 | Backup | When (UTC) | Contents |
 |--------|------------|----------|
-| **Applications** (`k3s-application-backup`) | Every 6 hours (00:45, 06:45, 12:45, 18:45) | PostgreSQL (`pg_dumpall`, all databases and roles), Redis (`redis` and `bot-ts` RDB snapshots), InfluxDB (`influx backup`), Uptime Kuma and Grafana (SQLite databases and files) |
+| **Applications** (`k3s-application-backup`) | Every 6 hours (00:45, 06:45, 12:45, 18:45) | PostgreSQL (`pg_dumpall`, all databases and roles, including Vaultwarden's vault and `wg-portal` state), Redis (`redis` and `bot-ts` RDB snapshots), InfluxDB (`influx backup`), Grafana (SQLite database and files), Vaultwarden (signing key, attachments, Sends), and Defguard Edge/Gateway volumes (archived while disabled) |
 | **Control plane** (`k3s-control-plane-backup`) | Daily at 02:15 | The K3s datastore (`state.db`), the K3s server token and `config.yaml` |
 
 Each run:
@@ -1556,7 +1595,20 @@ rm age-identity.txt
 ```
 
 `restore/` now contains `postgres-dumpall.sql`, `redis.rdb`, `bot-ts-redis.rdb`,
-`influxdb-backup.tar`, `uptime-kuma.db`, `grafana.db` and the `*-files.tar` archives.
+`influxdb-backup.tar`, `grafana.db`, `grafana-files.tar`, `vaultwarden-files.tar`,
+`defguard-edge-files.tar`, and `defguard-gateway-files.tar`.
+
+<Callout type="important" title="Paired database and file restores">
+
+Vaultwarden's vault lives in the PostgreSQL dump, while its volume holds the
+token signing key, attachments, and Sends, so restoring Vaultwarden requires
+**both** `postgres-dumpall.sql` and `vaultwarden-files.tar`. `wg-portal` keeps
+its state in PostgreSQL as well. Defguard is currently disabled (replaced by
+`wg-portal`): its Edge/Gateway volumes are still backed up, and you only need to
+restore `defguard-edge-files.tar` and `defguard-gateway-files.tar` alongside the
+PostgreSQL dump if Defguard is re-enabled.
+
+</Callout>
 
 <Callout type="caution">
 
@@ -1565,22 +1617,154 @@ you're done.
 
 </Callout>
 
-### 3. Restore the data [#3-restore-the-data]
+### 3. Stop the apps [#3-stop-the-apps]
 
-For PostgreSQL, the dump recreates every database (`--clean --if-exists`), so you can
-stream it into the running server:
+Stop every app that uses the data you are about to replace:
+
+| Restoring | Kustomizations to suspend | Namespaces to scale down |
+|-----------|---------------------------|--------------------------|
+| Vaultwarden only | `vaultwarden` | `vaultwarden` |
+| All of PostgreSQL | `auth`, `backend`, `regulations-collab`, `polinetcc`, `vaultwarden`, `infrastructure-wg-portal` | `auth`, `backend`, `polinetcc`, `vaultwarden`, `wg-portal` |
+
+Suspend the Flux Kustomizations **before** scaling down: Flux reapplies the manifests at
+least every 30 minutes, and would start the app again in the middle of the restore. Use
+`kubectl` on the node rather than the Flux Web UI, whose login needs Auth and so PostgreSQL.
+Without that `--field-manager`, Flux can undo the change.
+
+```sh
+# On the node. For more than one app, separate the names with spaces.
+for app in <kustomizations>; do
+  kubectl patch kustomization "$app" -n flux-system --type merge \
+    --field-manager=flux-client-side-apply -p '{"spec":{"suspend":true}}'
+done
+
+for ns in <namespaces>; do
+  kubectl scale deployment --all -n "$ns" --replicas=0
+done
+```
+
+Before restoring PostgreSQL, check that nothing is still connected to the databases you
+are replacing. PostgreSQL refuses to drop a database that is in use. This must list none
+of them:
+
+```sh
+kubectl exec -n postgres deploy/postgres -- sh -c 'psql --username="$POSTGRES_USER" --dbname=postgres \
+  -c "SELECT datname, usename, client_addr FROM pg_stat_activity WHERE datname IS NOT NULL AND pid <> pg_backend_pid()"'
+```
+
+### 4. Restore the data [#4-restore-the-data]
+
+If a restore is interrupted, keep the apps stopped and either start it again or go back
+to the backup you took right before. For Vaultwarden, always do both halves, the
+database and the volume.
+
+#### One PostgreSQL database [#one-postgresql-database]
+
+`postgres-dumpall.sql` holds every database, so restoring all of it to recover one app
+also rolls back the others. Load the dump into a temporary PostgreSQL on your machine
+(same version as `apps/postgres/deployment.yaml`), capturing stderr so you can inspect
+any errors before exporting:
+
+```sh
+docker run -d --name pg-restore -e POSTGRES_HOST_AUTH_METHOD=trust postgres:17.4
+until docker exec pg-restore pg_isready -q -h 127.0.0.1; do sleep 1; done
+
+docker exec -i pg-restore psql -q -U postgres -d postgres \
+  < restore/postgres-dumpall.sql 2> restore/staging-errors.log
+
+cat restore/staging-errors.log
+```
+
+<Callout type="caution">
+
+`psql` carries on after SQL errors and still exits with `0` (and `-v ON_ERROR_STOP=1`
+alone would abort on the expected bootstrap-role errors). Review
+`restore/staging-errors.log` before running `pg_dump` or deleting the temporary
+container, and proceed only after accounting for every error: only the expected
+bootstrap-role errors (such as `current user cannot be dropped` and
+`role "postgres" already exists`) are acceptable. Otherwise `pg_dump` can archive an
+incomplete database and `pg_restore --exit-on-error` will not catch the missing data.
+If you find unexpected errors and stop, remove the temporary container
+(`docker rm -f -v pg-restore`) before retrying so the next attempt starts cleanly.
+
+</Callout>
+
+Once you have verified the staging log, export the target database. The temporary
+container, with the volume holding the copied data, is removed only if the export succeeds:
+
+```sh
+docker exec pg-restore pg_dump -U postgres --format=custom <database> > restore/<database>.dump \
+  && docker rm -f -v pg-restore
+```
+
+If `pg_dump` fails, for example because the disk is full, the dump is incomplete: don't
+restore it. Fix the problem and run the export again.
+
+Then replace only that database. This stops at the first error, without touching the live
+data if the database is still in use:
+
+```sh
+ssh pnadmin@10.43.1.4 \
+  "k3s kubectl exec -i -n postgres deploy/postgres -- sh -c 'pg_restore --username=\"\$POSTGRES_USER\" --dbname=postgres --clean --if-exists --create --exit-on-error'" \
+  < restore/<database>.dump
+```
+
+#### All of PostgreSQL [#all-of-postgresql]
+
+The dump drops and recreates every database (`--clean --if-exists`):
 
 ```sh
 ssh pnadmin@10.43.1.4 \
   "k3s kubectl exec -i -n postgres deploy/postgres -- sh -c 'psql --username=\"\$POSTGRES_USER\" --dbname=postgres'" \
-  < restore/postgres-dumpall.sql
+  < restore/postgres-dumpall.sql 2> restore/errors.log
+
+cat restore/errors.log
 ```
 
-For the other services, stop the app (`kubectl scale --replicas=0`), put the files back
-in its volume under `/srv/<fast|standard>/volumes/<namespace>/<pvc>/`, and scale it up
-again. Follow the upstream docs for
+<Callout type="caution">
+
+`psql` carries on after an error and still exits with `0`, so read the errors. Only two
+are expected, about the admin user running the restore: `current user cannot be dropped`
+and `role "..." already exists`. Anything else, such as `database "..." is being accessed
+by other users`, means that a database was not restored, or was mixed with the live data:
+stop what is still connected and run it again.
+
+</Callout>
+
+#### Volumes and other services [#volumes-and-other-services]
+
+With the app stopped, put the files back in its volume under
+`/srv/<fast|standard>/volumes/<namespace>/<pvc>/`, keeping their owner. Follow the
+upstream docs for
 [Redis](https://redis.io/docs/latest/operate/oss_and_stack/management/persistence/) and
-[InfluxDB](https://docs.influxdata.com/influxdb/v2/admin/backup-restore/restore/).
+[InfluxDB](https://docs.influxdata.com/influxdb/v2/admin/backup-restore/restore/), whose
+restore needs the server running.
+
+### 5. Start the apps again [#5-start-the-apps-again]
+
+If you restored all of PostgreSQL, start `auth` first and wait until it is ready: the
+other apps sign people in through it. Skip this if you only restored Vaultwarden.
+
+```sh
+kubectl scale deployment/auth -n auth --replicas=1
+kubectl rollout status deployment/auth -n auth --timeout=5m
+```
+
+Then scale the other apps back up, check that they work with the restored data, and
+resume Flux:
+
+```sh
+for ns in <namespaces>; do
+  kubectl scale deployment --all -n "$ns" --replicas=1
+done
+
+for app in <kustomizations>; do
+  kubectl patch kustomization "$app" -n flux-system --type merge \
+    --field-manager=flux-client-side-apply -p '{"spec":{"suspend":false}}'
+done
+```
+
+### Control plane [#control-plane]
 
 The control-plane backup is only needed to rebuild the node from scratch: it restores
 the K3s datastore, including the service-account signing key that Azure workload
@@ -1819,8 +2003,11 @@ spec:
 Cloudflare terminates HTTPS, so the `Ingress` only needs the plain `web` entrypoint:
 no certificates in the cluster.
 
-If only some people should open the app and it has no login of its own, put it behind the
-SSO gateway: see [Protect an App with SSO](/docs/infrastructure/Guides/protect-an-app-with-sso).
+If only some people should open the app and it has no login of its own, use a
+per-app `oauth2-proxy` (see `apps/gatus/` in `polinetwork-cd` for the current
+pattern); a shared SSO gateway is planned in
+[`polinetwork-cd#34`](https://github.com/PoliNetworkOrg/polinetwork-cd/pull/34)
+(see [Protect an App with SSO](/docs/infrastructure/Guides/protect-an-app-with-sso)).
 
 ## Automatic image updates [#automatic-image-updates]
 Flux can redeploy the app every time a new `latest` image is published, pinning the
@@ -1970,6 +2157,17 @@ belong to the old ArgoCD setup. Flux doesn't read them.
 
 # Protect an App with SSO (/docs/infrastructure/Guides/protect-an-app-with-sso)
 
+<Callout type="warning" title="Not deployed yet">
+
+The shared SSO gateway (`infrastructure-sso`) is tracked in
+[`polinetwork-cd#34`](https://github.com/PoliNetworkOrg/polinetwork-cd/pull/34)
+and is not deployed on `main` yet. **Do not follow this guide until that PR is
+merged**—adding `dependsOn: infrastructure-sso` will prevent Flux from
+reconciling your app. For the pattern currently running in production, see the
+per-app `oauth2-proxy` setup in `apps/gatus/` in `polinetwork-cd`.
+
+</Callout>
+
 ## Introduction [#introduction]
 
 This guide puts an app behind the [SSO gateway](/docs/infrastructure/getting-started/cloud-infrastructure/sso):
@@ -1993,11 +2191,11 @@ the namespace is `<k8s-namespace>` and the permission is `<app>:access`.
 ### Create the permission [#create-the-permission]
 
 On [auth.polinetwork.org](https://auth.polinetwork.org), under *Access → Permissions*,
-create a permission named `<app>:access` (e.g. `uptime:access`). Then grant it to the roles
+create a permission named `<app>:access` (e.g. `myapp:access`). Then grant it to the roles
 that should use the app, under *Access → Roles*.
 
-You need `idp:permissions:write` and `idp:roles:write` for this; ask an IdP Admin (through the [IT team](/docs/intro#contacts)) otherwise. No new application is needed: every app behind the gateway shares the
-*SSO Gateway* client.
+You need `idp:permissions:write` and `idp:roles:write` for this; ask an IdP Admin (through the [IT team](/docs/intro#contacts)) otherwise. No new application
+is needed: every app behind the gateway shares the *SSO Gateway* client.
 
 ### Add the Middleware [#add-the-middleware]
 
@@ -2071,9 +2269,9 @@ metadata:
 
 The annotation applies to every host and path of that `Ingress`. Anything that must stay
 public (a status page, a webhook, a health endpoint) goes in a **separate** `Ingress`
-without the SSO Middleware. List only the paths intended to be public. In the Uptime Kuma
-example, `uptime.polinetwork.org` required `uptime:access`, while `status.polinetwork.org`
-matched only its public routes.
+without the SSO Middleware. List only the paths intended to be public—for example,
+keeping an internal dashboard protected on one host while serving a public status page
+on another.
 
 ### Admit only Traefik [#admit-only-traefik]
 
@@ -2138,7 +2336,7 @@ In a private window:
 | `500` on every protected app | oauth2-proxy is down: check `kubectl get pods -n sso` and the `infrastructure-sso` Kustomization in the Flux Web UI. |
 
 
-# Intro (/docs/infrastructure/Introduction)
+# Infrastructure Overview (/docs/infrastructure/Introduction)
 
 Let's discover **PoliNetwork's Infrastructure in less than 5 minutes**.
 
@@ -2179,10 +2377,11 @@ drops our dependency on AKS-specific add-ons (Azure CSI drivers, Longhorn, ArgoC
 
 <Callout type="note" title="Legacy AKS">
 
-The AKS cluster `aks-polinetwork` is still defined in the `environments/legacy`
-Terraform root, but no production workload runs on it anymore.
+The AKS cluster `aks-polinetwork` was decommissioned after the migration to K3s
+in October 2026 and removed from the `environments/legacy` Terraform root (which
+now keeps only shared Azure resources).
 If you find instructions mentioning `az aks get-credentials`, ArgoCD,
-`SecretProviderClass` or Longhorn (e.g. in old READMEs), they refer to the AKS setup.
+`SecretProviderClass` or Longhorn (e.g. in old READMEs), they refer to the old AKS setup.
 
 </Callout>
 
@@ -2265,14 +2464,14 @@ that is not listed there does nothing.
 |-----------|--------------|
 | `security` | Admission policies (no host namespaces, no pods as `keyvault-reader`) |
 | `storage` | [local-path provisioner](https://github.com/rancher/local-path-provisioner) and the `fast` / `standard` storage classes |
-| `traefik` | Makes the bundled Traefik a `ClusterIP` service and trusts `X-Forwarded-*` from `cloudflared` |
-| `sso` | The [SSO gateway](/docs/infrastructure/getting-started/cloud-infrastructure/sso) (oauth2-proxy) for apps without their own login |
+| `traefik` | Makes the bundled Traefik a `ClusterIP` service |
 | `external-secrets` | [External Secrets Operator](https://external-secrets.io/), installed with Helm |
 | `secret-stores` | The `kv-pn-apps` and `kv-pn-infra` `ClusterSecretStore`s |
 | `cloudflared` | The Cloudflare Tunnel connector (2 replicas) |
 | `image-automation` | Detects new `latest` images on GHCR (see below) |
 | `node-exporter` | Node metrics for Prometheus |
 | `flux-web` | The Flux Web UI at [flux.polinetwork.org](https://flux.polinetwork.org) |
+| `wg-portal` | WireGuard Portal VPN (`vpn.polinetwork.org:48726/udp`; admin UI over VPN at `wg-portal.polinetwork.internal`) |
 
 ## Automatic image updates [#automatic-image-updates]
 
@@ -2312,9 +2511,9 @@ image in the manifest, and you bump them with a PR.
 [flux.polinetwork.org](https://flux.polinetwork.org) shows every Kustomization,
 HelmRelease and ResourceSet, with its status, last applied revision and errors.
 You log in through [auth.polinetwork.org](https://auth.polinetwork.org); access
-is restricted to users with the `flux:access` permission (ask the
-[IT team](/docs/intro#contacts)). From the UI you can **reconcile** (sync now),
-**suspend** and **resume** any resource.
+is restricted to users with the `flux:access` permission (contact
+the [IT team](/docs/intro#contacts) to request access). From the UI
+you can **reconcile** (sync now), **suspend** and **resume** any resource.
 
 ### From the node [#from-the-node]
 
@@ -2403,7 +2602,7 @@ flowchart TD
 
 The **Terraform** repository is responsible for managing and provisioning cloud infrastructure. In simple terms, it defines and creates the resources needed for the infrastructure, such as:  
 
-- **Networks and subnets** (Virtual Network, outbound-only public IP, Network Security Group)
+- **Networks and subnets** (Virtual Network, public IP, Network Security Group denying all inbound traffic except WireGuard UDP 48726)
 - **Virtual machines** (the `k3s01` K3s node)
 - **Storage** (Managed Disks for the node, Blob Storage for backups and Terraform state)
 - **Security services** (Key Vaults, managed identities, workload identity federation)
@@ -2445,17 +2644,17 @@ In summary, **Terraform builds the foundation on which applications run**, while
 
 ### How a request reaches an app [#how-a-request-reaches-an-app]
 
-1. A visitor opens e.g. `https://api.polinetwork.org`. DNS points to Cloudflare.
+1. A visitor opens e.g. `https://admin.polinetwork.org`. DNS points to Cloudflare.
 2. Cloudflare sends the request through the `k3s01` tunnel to one of the two
    `cloudflared` pods in the cluster.
 3. `cloudflared` forwards it to **Traefik**, the K3s ingress controller.
 4. Traefik picks the app from the `Ingress` whose `host` matches, and forwards the
-   request to that app's `Service`. If the `Ingress` uses the SSO Middleware, Traefik
-   first asks the [SSO gateway](/docs/infrastructure/getting-started/cloud-infrastructure/sso)
-   whether the visitor is signed in and holds the app's permission.
+   request to that app's `Service`. If the `Ingress` uses an authentication Middleware
+   (such as a per-app `oauth2-proxy`, or the planned shared [SSO gateway](/docs/infrastructure/getting-started/cloud-infrastructure/sso)),
+   Traefik checks whether the visitor is signed in and authorized before forwarding.
 
-The VM never accepts inbound connections from the Internet: the tunnel is an
-outbound connection, and the VM's public IP is used only for outbound traffic.
+The VM denies all inbound traffic from the Internet except WireGuard (`UDP 48726`):
+HTTP and SSH traffic reach the cluster through the outbound Cloudflare Tunnel.
 
 <Cards>
   <Card
@@ -2507,7 +2706,7 @@ Production runs on a single VM, **`k3s01`**, created by Terraform
 |---|---|
 | Size | `Standard_E2ps_v6` (ARM64), West Europe, zone 1 |
 | OS | Debian 13 ARM64 |
-| Private IP | `10.43.1.4` (the public IP is outbound-only) |
+| Private IP | `10.43.1.4` (NSG denies all inbound traffic except WireGuard UDP 48726) |
 | Kubernetes | K3s, single server node, pinned version (see `ansible/vars/main.yml`) |
 | Admin user | `pnadmin` |
 
@@ -2543,6 +2742,7 @@ The provisioning playbook (`ansible/playbooks/provision.yml`) applies these role
 | `security` | SSH hardening (keys and Cloudflare Access certificates only), Debian security updates via `unattended-upgrades` (no automatic reboot), `nftables` host firewall |
 | `storage` | Formats and mounts the data disks, creates `/srv/*/volumes` |
 | `k3s` | Installs the pinned K3s binary (checked by SHA-256) and its configuration, waits for the node to be `Ready` |
+| `logs` | Bounds `systemd-journald` log retention, removes `rsyslog`, and prunes old Pod logs |
 | `backup` | Installs the encrypted backup scripts and their systemd timers (see [Backups](/docs/infrastructure/Guides/backups)) |
 | `flux` | Installs the pinned Flux Operator and the `FluxInstance` that syncs `clusters/k3s` from the `main` branch |
 
@@ -2563,9 +2763,11 @@ After that, Flux takes over everything inside the cluster (see [Flux](/docs/infr
 
 ### Security guardrails [#security-guardrails]
 
-- The VM's public IP is outbound-only: the NSG denies all inbound traffic. The
-  host firewall also drops everything except the node itself, cluster traffic,
-  and SSH from private ranges (WARP sessions arrive from the `cloudflared` pods).
+- The NSG denies all inbound traffic except WireGuard (`UDP 48726`), which the
+  CNI portmap plugin DNATs to the `wg-portal` Pod before the `nftables` input
+  hook. The host firewall drops everything else except the node itself, cluster
+  traffic, and SSH from private ranges (WARP sessions arrive from the
+  `cloudflared` pods).
 - Pods cannot reach the Azure Instance Metadata Service (`169.254.169.254`), so
   they can't borrow the VM's managed identities.
 - An admission policy rejects pods using `hostNetwork`, `hostPID` or `hostIPC`
@@ -2616,10 +2818,13 @@ Run Command parameters.
 
 ### CI [#ci]
 
-The **Ansible** workflow in polinetwork-cd runs on every pull request that
-touches `ansible/`, `clusters/k3s/`, `infrastructure/`, `apps/` or `tests/`. It
-runs `ansible-lint`, `shellcheck`, a playbook syntax check, `kustomize build` on
-every Flux path and the manifest tests in `tests/`. It does **not** touch the VM.
+The **Ansible** workflow in polinetwork-cd runs on every pull request and push
+to `main` that touches `ansible/`, `clusters/k3s/`, `infrastructure/`, `apps/`
+or `tests/`. It runs `shellcheck` on the operator scripts and the rendered
+control-plane backup script, checks playbook syntax, runs `kustomize build` on
+`clusters/k3s`, the platform Kustomizations (`security`, `storage`, `traefik`,
+`defguard`, `wg-portal`), and every folder under `apps/`, and runs the manifest
+tests in `tests/`. It does **not** touch the VM.
 
 ### Upgrading K3s [#upgrading-k3s]
 
@@ -2645,16 +2850,28 @@ must be updated, otherwise External Secrets can't read Key Vault.
 
 # SSO Gateway (/docs/infrastructure/getting-started/cloud-infrastructure/sso)
 
+<Callout type="warning" title="Not deployed yet">
+
+The shared SSO gateway (`infrastructure/sso`) and Traefik `X-Forwarded-*` trust
+described on this page are tracked in
+[`polinetwork-cd#34`](https://github.com/PoliNetworkOrg/polinetwork-cd/pull/34)
+and are not deployed on `main` yet. Until that PR is merged, apps that need a
+login gate run a per-app `oauth2-proxy` instance (see `apps/gatus/` in
+`polinetwork-cd`).
+
+</Callout>
+
 ## Overview [#overview]
 
-Some apps have no login of their own, or one we'd rather not maintain (e.g. Uptime Kuma).
+Some apps have no login of their own, or one we'd rather not maintain.
 For those, Traefik asks an **SSO gateway** whether each request may go through. The
 gateway signs people in with [PoliNetwork Auth](https://auth.polinetwork.org) and lets
 through only people who hold the permission that app requires.
 
-The gateway is [oauth2-proxy](https://oauth2-proxy.github.io/oauth2-proxy/), deployed from
-`infrastructure/sso` in [polinetwork-cd](https://github.com/PoliNetworkOrg/polinetwork-cd).
-It replaces Cloudflare Access for HTTP apps. SSH to the node still goes through
+The gateway uses [oauth2-proxy](https://oauth2-proxy.github.io/oauth2-proxy/),
+planned in `infrastructure/sso` in
+[polinetwork-cd](https://github.com/PoliNetworkOrg/polinetwork-cd).
+It will replace Cloudflare Access for HTTP apps. SSH to the node still goes through
 Cloudflare Access for Infrastructure (see [Setup](/docs/infrastructure/getting-started/setup)).
 
 <Callout type="info" title="Apps with their own OIDC login">
@@ -2674,8 +2891,8 @@ sequenceDiagram
   participant P as oauth2-proxy (sso)
   participant A as auth.polinetwork.org
   participant K as App
-  B->>T: GET https://uptime.polinetwork.org/
-  T->>P: forwardAuth: /?allowed_groups=uptime:access
+  B->>T: GET https://myapp.polinetwork.org/
+  T->>P: forwardAuth: /?allowed_groups=myapp:access
   alt no session
     P-->>T: 302 to auth.polinetwork.org
     T-->>B: 302
@@ -2714,7 +2931,7 @@ it requests with the `polinetwork:identity` scope.
 
 - It checks **permissions**, never roles. The `groups` claim holds role keys and must not
   be used for access.
-- By convention, each app has its own `<app>:access` permission (e.g. `uptime:access`),
+- By convention, each app has its own `<app>:access` permission (e.g. `myapp:access`),
   granted to the roles that should use it. Granting a role a permission is done on Auth,
   not in Git.
 
@@ -2743,8 +2960,8 @@ it requests with the `polinetwork:identity` scope.
   in the cluster could call its Service directly. This matters most for apps whose own
   login is disabled.
 - **Public routes are explicit.** Only paths matched by an `Ingress` without the SSO
-  Middleware are public. An `Ingress` doesn't expose paths it doesn't match. The Uptime
-  Kuma example used a separate host, `status.polinetwork.org`, for its public routes.
+  Middleware are public. An `Ingress` doesn't expose paths it doesn't match (for example,
+  serving a public status page on a separate host from the protected internal dashboard).
 - **It fails closed.** If oauth2-proxy is down, protected apps return errors; they don't
   open up.
 - **The cookie is a bearer credential.** Browsers send it to every `*.polinetwork.org`
@@ -2766,8 +2983,8 @@ it requests with the `polinetwork:identity` scope.
 | oauth2-proxy Deployment, Service, Ingress, NetworkPolicy | `infrastructure/sso/` |
 | Client secret and cookie secret | Key Vault `kv-pn-infra`: `sso-oidc-client-secret`, `sso-cookie-secret` |
 | The *SSO Gateway* client | [auth.polinetwork.org/applications](https://auth.polinetwork.org/applications) |
-| Trusted forwarded headers | `infrastructure/traefik/traefik-service.yaml` |
-| Per-app Middleware (example) | `apps/uptime-kuma/middleware.yaml` |
+| Trusted forwarded headers | `infrastructure/traefik/traefik-service.yaml` (in `polinetwork-cd#34`) |
+| Per-app Middleware (planned pattern) | `apps/<namespace>/middleware.yaml` |
 
 To put an app behind the gateway, follow [Protect an App with SSO](/docs/infrastructure/Guides/protect-an-app-with-sso).
 
@@ -2820,8 +3037,8 @@ Our organization leverages Terraform to manage our Azure cloud infrastructure fo
 
 To run terraform commands you need to have the right permissions and credentials.
 If you are not sure about your permissions, please contact the [IT team](/docs/intro#contacts)
-(but
-if you have to ask you probably shouldn't run `apply` yourself anyway).
+(but if you have to ask you
+probably shouldn't run `apply` yourself anyway).
 
 If you haven't yet set up the Azure CLI please refer to the [setup guide](/docs/infrastructure/getting-started/setup#azure-cli).
 
@@ -2891,17 +3108,18 @@ can only read the other's resources through data sources, never declare them.
 - **`environments/k3s`:** the production K3s platform. It defines:
   - the `k3s01` VM (Debian 13 ARM64) and its two data disks, `disk-k3s-fast`
     (Premium SSD v2, 64 GB) and `disk-k3s-standard` (Standard SSD, 128 GB);
-  - the network: `vnet-k3s` (`10.43.0.0/16`), an outbound-only public IP on the
-    VM, and an NSG that denies all inbound traffic;
+  - the network: `vnet-k3s` (`10.43.0.0/16`), a public IP on the VM, and an NSG
+    that denies all inbound traffic except WireGuard (`UDP 48726`);
   - the Key Vaults `kv-pn-apps` (application secrets) and `kv-pn-infra`
     (platform secrets);
   - the managed identities, including the one External Secrets uses through
     workload identity federation, and the public OIDC issuer the cluster's
     service-account tokens are verified against.
-- **`environments/legacy`:** everything from before the migration: the old AKS
-  cluster and its Kubernetes/Helm resources (ArgoCD, Longhorn, Kubernetes
-  Dashboard, MariaDB, ...), plus shared resources such as the resource group
-  `rg-polinetwork`, the backup storage account `polinetworkbackups` and the budgets.
+- **`environments/legacy`:** shared Azure resources predating the K3s migration
+  (`rg-polinetwork`, `kv-polinetwork`, the Terraform state storage account, the
+  backup storage account `polinetworkbackups`, and the budgets). The old AKS
+  cluster and its Kubernetes/Helm workloads (ArgoCD, Longhorn, Kubernetes
+  Dashboard, MariaDB) have been decommissioned and removed from this root.
 
 What runs *inside* the VM is not managed here: see [K3s Node](/docs/infrastructure/getting-started/cloud-infrastructure/k3s-node) and [Flux](/docs/infrastructure/getting-started/cloud-infrastructure/flux).
 
@@ -2927,10 +3145,10 @@ While the exact folder structure may vary, a typical layout looks like this:
 📁 polinetworkorg/terraform/
  ├─ 📁 environments/        # Root modules: run terraform here, with -chdir
  │   ├─ 📁 k3s/             # K3s node, network, Key Vaults, identities (k3s.tfstate)
- │   └─ 📁 legacy/          # Old AKS platform and shared resources (state.tfstate)
- ├─ 📁 modules/             # Modules used by the legacy root
- │   ├─ 📁 aks/             # Azure Kubernetes Service
- │   ├─ 📁 argocd/          # ArgoCD installation
+ │   └─ 📁 legacy/          # Shared Azure resources from before the K3s migration (state.tfstate)
+ ├─ 📁 modules/             # Reusable modules (legacy/unused modules remain in the repo)
+ │   ├─ 📁 aks/             # Old Azure Kubernetes Service module (unused)
+ │   ├─ 📁 argocd/          # Old ArgoCD module (unused)
  │   ├─ 📁 shared/          # Backup storage account, budgets
  │   ├─ 📁 storage/         # Azure Storage Account where the Terraform state is kept
  │   └─ [other modules]     # Additional modules for specific services
@@ -2965,7 +3183,7 @@ authorized users can perform these operations.
 ### Funding and Nonprofit Considerations [#funding-and-nonprofit-considerations]
 
 As a nonprofit organization, we benefit from a **Microsoft Azure Grant for Nonprofits**,
-which provides us with a budget of **€2000 per year**. This support helps offset
+which provides us with a budget of **$2,000 USD per year**. This support helps offset
 our cloud costs and underpins our commitment to maintaining a robust and scalable
 infrastructure.
 
@@ -2977,8 +3195,9 @@ we use Azure as our cloud provider.
 You can find more about our benefits [here](https://www.microsoft.com/en-us/nonprofits/azure).
 
 If you have access to the adminorg account (contact
-the [IT team](/docs/intro#contacts) if you need status information), you can check the current status of
-our Azure grant [here](https://www.microsoftazuresponsorships.com/).
+the [IT team](/docs/intro#contacts) if you need status information),
+you can check the current status of our Azure grant
+[here](https://www.microsoftazuresponsorships.com/).
 
 </Callout>
 
@@ -3019,8 +3238,9 @@ consistency and control.
    After your changes have been reviewed and approved, merge the pull request.
    The push to `stable` runs the plans again, then waits for a maintainer to
    approve the GitHub **`production`** environment (contact
-   the [IT team](/docs/intro#contacts) if you need an approval). Once approved, it applies
-   `k3s` first and `legacy` second. You don't run `terraform apply` yourself.
+   the [IT team](/docs/intro#contacts) if you need an approval).
+   Once approved, it applies `k3s` first and `legacy` second. You don't run
+   `terraform apply` yourself.
 
 6. **Drift Detection:**  
    A nightly **Drift workflow** runs to detect any discrepancies between the
@@ -3056,10 +3276,10 @@ Running Terraform at the repository root does nothing useful.
 
   <Callout type="danger">
 
-  If you ever happen to be as much as tempted of using `terraform destroy`, you
-  better be **SURE AS SHIT** about what you are doing. Never run it without
-  `-chdir`, and remember the K3s data disks have `prevent_destroy` for a reason. Make sure to review the
-  implications thoroughly before proceeding.
+  If you ever need to run `terraform destroy`, double-check every resource in the
+  plan and review the implications thoroughly before proceeding. Never run it
+  without `-chdir`, and remember the K3s data disks have `prevent_destroy` for a
+  reason.
   > *One does not simply destroy PoliNetwork with one command.*
 
   </Callout>
@@ -3078,9 +3298,7 @@ manner.
 
 # Monitoring (/docs/infrastructure/getting-started/k8s-basics/day-to-day/monitoring)
 
-## Monitoring [#monitoring]
-
-### Alerts [#alerts]
+## Alerts [#alerts]
 
 You usually don't have to go looking for problems: Prometheus evaluates alert
 rules and Alertmanager sends them to our **Telegram** alert chat (ask
@@ -3095,17 +3313,18 @@ repeat every hour, warnings every 12 hours. Among others, you get alerted when:
 
 The rules live in `apps/monitoring/prometheus/alert-rules.yml` in polinetwork-cd.
 
-### Dashboards [#dashboards]
+## Dashboards [#dashboards]
 
 - [Flux Web UI](https://flux.polinetwork.org): is every app in sync with Git? Why not?
 - [Grafana](https://monitoring.polinetwork.org): node and container metrics from Prometheus.
-- [Uptime Kuma](https://status.polinetwork.org): is each public website up?
+- [Gatus (public)](https://status.polinetwork.org): public status page.
+- [Gatus (internal)](https://uptime.polinetwork.org): internal uptime checks (requires the `it-member` role).
 
-### From the command line [#from-the-command-line]
+## From the command line [#from-the-command-line]
 
 [SSH into the node](/docs/infrastructure/getting-started/setup#cloudflare-warp--ssh), then run
 
-```
+```sh
 kubectl get pods -A
 ```
 
@@ -3140,16 +3359,17 @@ kubectl get kustomizations -n flux-system
 Find an overview of Flux in [Flux](/docs/infrastructure/getting-started/cloud-infrastructure/flux).
 
 
-# SSH (/docs/infrastructure/getting-started/k8s-basics/day-to-day/ssh)
+# Open a Shell in a Pod (/docs/infrastructure/getting-started/k8s-basics/day-to-day/ssh)
 
-## SSH [#ssh]
-Normally you shouldn't SSH into a pod to execute repetitive commands, instead you should configure them in the Dockerfile of your application.
-To connect into a pod's terminal, first [SSH into the node](/docs/infrastructure/getting-started/setup#cloudflare-warp--ssh), then use the `kubectl exec` command like so
+Normally you shouldn't SSH into a pod to execute repetitive commands; instead, configure them in your application's Dockerfile.
+To connect to a pod's terminal, first [SSH into the node](/docs/infrastructure/getting-started/setup#cloudflare-warp--ssh), then run `kubectl exec`:
+
+```sh
+kubectl exec -n <namespace> -it deploy/<deployment-name> -- /bin/sh
 ```
-kubectl exec -n :pod-namespace: -it deploy/:deployment-name: -- /bin/sh
-```
-this will open a shell inside a pod of that deployment (use `/bin/bash` if the image has it). <br/>
-Mind there is no `screen` installed by default but you can use `nohup`.
+
+This opens a shell inside a pod of that deployment (use `/bin/bash` if the image has it).
+Note that `screen` is not installed by default, but you can use `nohup`.
 
 <Callout type="caution">
 
@@ -3158,10 +3378,9 @@ Anything you change inside a pod is lost when the pod restarts, and Flux reverts
 </Callout>
 
 
-# Intro (/docs/infrastructure/getting-started/k8s-basics/intro)
+# Quick Start (/docs/infrastructure/getting-started/k8s-basics/intro)
 
-## Intro [#intro]
-Keep in mind that the aim of this guide is not to provide a complete overview of all the commands in the k8s ecosystem but merely to give an easy to read handbook on very basic stuff 
+Keep in mind that the aim of this guide is not to provide a complete overview of all the commands in the k8s ecosystem, but merely to give an easy-to-read handbook on the basics.
 
 ## Tools needed [#tools-needed]
 If you want to monitor or make changes to the pods:
@@ -3177,11 +3396,12 @@ If you want to make changes to the infrastructure:
 
 ## Configure the tools [#configure-the-tools]
 - Connect WARP to PoliNetwork's Cloudflare Zero Trust organization
-- SSH into the node with ```ssh pnadmin@10.43.1.4```
-- Run kubectl as ```k3s kubectl``` (or add the alias ```alias kubectl='k3s kubectl'```)
-- Login in Azure CLI using az login
+- SSH into the node with `ssh pnadmin@10.43.1.4`
+- Run kubectl as `k3s kubectl` (or add the alias `alias kubectl='k3s kubectl'`)
+- Log in to the Azure CLI with `az login`
 
 The full procedure is in [Setup](/docs/infrastructure/getting-started/setup).
+For day-to-day operations, see [Monitoring](/docs/infrastructure/getting-started/k8s-basics/day-to-day/monitoring) and [Open a Shell in a Pod](/docs/infrastructure/getting-started/k8s-basics/day-to-day/ssh).
 
 
 # CD (/docs/infrastructure/getting-started/pipelines/cd)
@@ -3207,13 +3427,13 @@ Stateful services (databases, Redis, Grafana) use the `Recreate` strategy instea
 
 The first step of our CI processes is the GitHub Actions workflow in each repository. For example, the [web](https://github.com/PoliNetworkOrg/web/tree/main/.github/workflows) repository has:
 
-- `test.yml`, which typechecks and lints pushes to `main` and pull requests;
+- `test.yml`, which builds, typechecks, lints with Biome, and runs tests on pushes to `main` and pull requests;
 - `docker.yml`, which on every push to `main` builds the Docker image for `amd64` and `arm64` and publishes it to GHCR as `ghcr.io/polinetworkorg/web:latest`.
 
 Our K3s node is ARM64, so the `arm64` build is required. Keep publishing a
 multi-arch `latest` manifest when you set up a new repository.
 
-The [polinetwork-cd](https://github.com/polinetworkorg/polinetwork-cd) repository has its own CI too: the **Ansible** workflow lints the playbooks and builds every Flux path with `kustomize` on each pull request. See [K3s Node](/docs/infrastructure/getting-started/cloud-infrastructure/k3s-node#ci).
+The [polinetwork-cd](https://github.com/polinetworkorg/polinetwork-cd) repository has its own CI too: the **Ansible** workflow runs `shellcheck`, checks playbook syntax, builds the `clusters/k3s`, platform, and `apps/*/` Flux paths with `kustomize`, and runs manifest tests on each pull request. See [K3s Node](/docs/infrastructure/getting-started/cloud-infrastructure/k3s-node#ci).
 
 
 # Setup (/docs/infrastructure/getting-started/setup)
@@ -3230,9 +3450,9 @@ SSH access to the node is restricted to the **IT Lead** group.
 ## How access works [#how-access-works]
 
 The K3s node `k3s01` lives at the private address `10.43.1.4`, inside the Azure
-VNet `vnet-k3s`. Its public IP is used only for outbound traffic: the Azure
-firewall (NSG) denies all inbound traffic. Nothing reaches the VM directly from
-the Internet:
+VNet `vnet-k3s`. The Azure firewall (NSG) denies all inbound traffic except
+WireGuard (`UDP 48726`); no HTTP or SSH traffic reaches the VM directly from the
+Internet:
 
 - websites reach the cluster through a **Cloudflare Tunnel** (an outbound connection
   opened by `cloudflared` pods running in the cluster);
@@ -3277,7 +3497,7 @@ The rest of the docs write `kubectl` and assume this alias.
 
 <Callout type="info">
 
-The possible values of ```<namespace>``` match the folders in
+The possible values of `<namespace>` match the folders in
 [`apps/`](https://github.com/polinetworkorg/polinetwork-cd/tree/main/apps) in the
 polinetwork-cd repository (e.g. `web`, `backend`, `postgres`). Run
 `kubectl get namespaces` to see them all.
@@ -3301,7 +3521,7 @@ resources.
 
 - Download and install the [Azure CLI](https://docs.microsoft.com/en-us/cli/azure/install-azure-cli?view=azure-cli-latest).
 
-- Run ```az login``` to login.
+- Run `az login` to log in.
 
 You don't need `az aks get-credentials` or `kubelogin` anymore: those were only
 needed for the old AKS cluster.
@@ -3311,8 +3531,9 @@ needed for the old AKS cluster.
 | URL | What | Who can log in |
 |-----|------|----------------|
 | [flux.polinetwork.org](https://flux.polinetwork.org) | Flux Web UI: sync status of every app, reconcile/suspend/resume | Users with `flux:access`, via auth.polinetwork.org (ask the [IT team](/docs/intro#contacts)) |
-| [monitoring.polinetwork.org](https://monitoring.polinetwork.org) | Grafana dashboards (Prometheus metrics) | Grafana accounts (ask the [IT team](/docs/intro#contacts)) |
-| [status.polinetwork.org](https://status.polinetwork.org) | Uptime Kuma status page | Public |
+| [monitoring.polinetwork.org](https://monitoring.polinetwork.org) | Grafana dashboards (Prometheus metrics) | PoliNetwork Auth (ask the [IT team](/docs/intro#contacts) for access) |
+| [uptime.polinetwork.org](https://uptime.polinetwork.org) | Gatus internal uptime dashboard | `it-member` role, via auth.polinetwork.org (ask the [IT team](/docs/intro#contacts)) |
+| [status.polinetwork.org](https://status.polinetwork.org) | Gatus public status page | Public |
 
 ## Port Forwarding [#port-forwarding]
 
@@ -3340,45 +3561,6 @@ Run `kubectl get svc -n <namespace>` on the node to find service names and ports
 You can use the same template to connect to other services.
 
 </Callout>
-
-
-# PoliNetwork's Technical Documentation (/docs/intro)
-
-## Introduction [#introduction]
-
-Welcome to PoliNetwork's technical documentation! This documentation is intended
-to provide a somewhat comprehensive guide to many of PoliNetwork's projects.
-
-## Projects [#projects]
-
-The [service architecture](/docs/projects) explains how the public site, dashboard, bot, identity provider,
-backend, and shortener work together. Use [Contributing across repositories](/docs/projects/contributing)
-to find the right repo and local setup for a change.
-
-## Infrastructure [#infrastructure]
-
-We run our infrastructure on Azure (paid with the
-[Microsoft Azure Sponsorship](https://www.microsoftazuresponsorships.com/))
-
-If you want to learn how it works and how to add new services, check out the
-[Infrastructure](/docs/infrastructure/Introduction) section.
-
-## Contacts [#contacts]
-
-If you need access, permissions, reviews, or help with PoliNetwork's projects or
-infrastructure, reach out to the relevant team:
-
-| Who | Email | What to contact them for |
-| --- | --- | --- |
-| **IT team** | [it@polinetwork.org](mailto:it@polinetwork.org) | Infrastructure access (Cloudflare Zero Trust, SSH/IT Lead, Azure, Key Vault), Terraform permissions and approvals, IdP Admin requests, GitHub org access and PR reviews, Flux Web UI access, Grafana accounts, Telegram alert chat, outages, technical questions, and security issues (for PoliNetwork Auth, follow its [security policy](https://github.com/PoliNetworkOrg/auth/blob/main/SECURITY.md) instead) |
-| **Direttivo** (Directive Council) | [direttivo@polinetwork.org](mailto:direttivo@polinetwork.org) | Cloudflare Tunnel public hostnames, backup restore approvals, Terraform approvals, and urgent incidents |
-
-## Archived Projects 🗃️ [#archived-projects-️]
-
-In this section, you will find documentations for archived projects and repositories.
-These projects are no longer actively maintained or have been deprecated. However,
-the documentation is preserved for reference purposes and can be valuable for
-understanding past developments and decisions. [Have at it!](/docs/archive)
 
 
 # Contributing across repositories (/docs/projects/contributing)
@@ -3494,7 +3676,7 @@ requests the corresponding role change from Auth. [Backend authentication](https
 and the shortener maps `polinetcc:read` and `polinetcc:write` to its local viewer and admin roles. API clients in an
 authenticated deployment send shortener-issued API tokens to the REST API. The shortener publishes its API
 documentation at `/api` and its OpenAPI schema at `/openapi.json`. [Shortener deployment notes](https://github.com/PoliNetworkOrg/polinet.cc/blob/main/AGENTS.md#deployment-and-other-repositories) ·
-[REST contract source](https://github.com/PoliNetworkOrg/polinet.cc/blob/main/src/lib/contract.ts)
+[REST contract source](https://github.com/PoliNetworkOrg/polinet.cc/blob/main/packages/contract/src/contract.ts)
 
 ## Example: a Freshman Telegram Hub link [#example-a-freshman-telegram-hub-link]
 

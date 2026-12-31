@@ -1,4 +1,4 @@
-import{i as e}from"./rolldown-runtime-Dd_uD5pT.js";import{t}from"./jsx-runtime-DREnUpxT.js";var n=e(t()),r={title:`Intro`},i=`Let's discover **PoliNetwork's Infrastructure in less than 5 minutes**.
+import{i as e}from"./rolldown-runtime-Dd_uD5pT.js";import{t}from"./jsx-runtime-DREnUpxT.js";var n=e(t()),r={title:`Infrastructure Overview`,description:`High-level overview of PoliNetwork's Azure, K3s, Ansible, and Flux infrastructure.`},i=`Let's discover **PoliNetwork's Infrastructure in less than 5 minutes**.
 
 ## Getting Started [#getting-started]
 
@@ -37,10 +37,11 @@ drops our dependency on AKS-specific add-ons (Azure CSI drivers, Longhorn, ArgoC
 
 <Callout type="note" title="Legacy AKS">
 
-The AKS cluster \`aks-polinetwork\` is still defined in the \`environments/legacy\`
-Terraform root, but no production workload runs on it anymore.
+The AKS cluster \`aks-polinetwork\` was decommissioned after the migration to K3s
+in October 2026 and removed from the \`environments/legacy\` Terraform root (which
+now keeps only shared Azure resources).
 If you find instructions mentioning \`az aks get-credentials\`, ArgoCD,
-\`SecretProviderClass\` or Longhorn (e.g. in old READMEs), they refer to the AKS setup.
+\`SecretProviderClass\` or Longhorn (e.g. in old READMEs), they refer to the old AKS setup.
 
 </Callout>
 
@@ -74,7 +75,7 @@ per-application resource limits. Flux keeps the cluster in sync with Git, so the
 \`polinetwork-cd\` repository is always the source of truth for what is running.`},{heading:`why`,content:`Why K3s instead of a managed cluster?
 Until October 2026 we ran on AKS (Azure Kubernetes Service). K3s gives us the
 same Kubernetes API on one VM that we fully control and size ourselves, and it
-drops our dependency on AKS-specific add-ons (Azure CSI drivers, Longhorn, ArgoCD).`},{heading:`why`,content:"The AKS cluster `aks-polinetwork` is still defined in the `environments/legacy`\nTerraform root, but no production workload runs on it anymore.\nIf you find instructions mentioning `az aks get-credentials`, ArgoCD,\n`SecretProviderClass` or Longhorn (e.g. in old READMEs), they refer to the AKS setup."},{heading:`about-this-documentation`,content:`Most of the docs explain procedures with \`kubectl\`, which you run on the K3s node
+drops our dependency on AKS-specific add-ons (Azure CSI drivers, Longhorn, ArgoCD).`},{heading:`why`,content:"The AKS cluster `aks-polinetwork` was decommissioned after the migration to K3s\nin October 2026 and removed from the `environments/legacy` Terraform root (which\nnow keeps only shared Azure resources).\nIf you find instructions mentioning `az aks get-credentials`, ArgoCD,\n`SecretProviderClass` or Longhorn (e.g. in old READMEs), they refer to the old AKS setup."},{heading:`about-this-documentation`,content:`Most of the docs explain procedures with \`kubectl\`, which you run on the K3s node
 over SSH, and with the Azure CLI, which you use for Key Vault secrets.
 Make sure to set up your access to follow along.`},{heading:`about-this-documentation`,content:`The best place to start is going through the Getting Started section to get a high level overview of how things are organized.  
 If you're looking for a guide on how to achieve a specific outcome, you can look in the Guides.  
@@ -100,10 +101,11 @@ per-application resource limits. Flux keeps the cluster in sync with Git, so the
 Until October 2026 we ran on AKS (Azure Kubernetes Service). K3s gives us the
 same Kubernetes API on one VM that we fully control and size ourselves, and it
 drops our dependency on AKS-specific add-ons (Azure CSI drivers, Longhorn, ArgoCD).`}),`
-`,(0,n.jsx)(r,{type:`note`,title:`Legacy AKS`,children:(0,n.jsxs)(t.p,{children:[`The AKS cluster `,(0,n.jsx)(t.code,{children:`aks-polinetwork`}),` is still defined in the `,(0,n.jsx)(t.code,{children:`environments/legacy`}),`
-Terraform root, but no production workload runs on it anymore.
+`,(0,n.jsx)(r,{type:`note`,title:`Legacy AKS`,children:(0,n.jsxs)(t.p,{children:[`The AKS cluster `,(0,n.jsx)(t.code,{children:`aks-polinetwork`}),` was decommissioned after the migration to K3s
+in October 2026 and removed from the `,(0,n.jsx)(t.code,{children:`environments/legacy`}),` Terraform root (which
+now keeps only shared Azure resources).
 If you find instructions mentioning `,(0,n.jsx)(t.code,{children:`az aks get-credentials`}),`, ArgoCD,
-`,(0,n.jsx)(t.code,{children:`SecretProviderClass`}),` or Longhorn (e.g. in old READMEs), they refer to the AKS setup.`]})}),`
+`,(0,n.jsx)(t.code,{children:`SecretProviderClass`}),` or Longhorn (e.g. in old READMEs), they refer to the old AKS setup.`]})}),`
 `,(0,n.jsx)(t.h2,{id:`about-this-documentation`,children:`About this documentation`}),`
 `,(0,n.jsx)(r,{type:`important`,children:(0,n.jsxs)(t.p,{children:[`Most of the docs explain procedures with `,(0,n.jsx)(t.code,{children:`kubectl`}),`, which you run on the K3s node
 over SSH, and with the Azure CLI, which you use for Key Vault secrets.

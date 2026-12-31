@@ -1,15 +1,27 @@
 # SSO Gateway (/docs/infrastructure/getting-started/cloud-infrastructure/sso)
 
+<Callout type="warning" title="Not deployed yet">
+
+The shared SSO gateway (`infrastructure/sso`) and Traefik `X-Forwarded-*` trust
+described on this page are tracked in
+[`polinetwork-cd#34`](https://github.com/PoliNetworkOrg/polinetwork-cd/pull/34)
+and are not deployed on `main` yet. Until that PR is merged, apps that need a
+login gate run a per-app `oauth2-proxy` instance (see `apps/gatus/` in
+`polinetwork-cd`).
+
+</Callout>
+
 ## Overview [#overview]
 
-Some apps have no login of their own, or one we'd rather not maintain (e.g. Uptime Kuma).
+Some apps have no login of their own, or one we'd rather not maintain.
 For those, Traefik asks an **SSO gateway** whether each request may go through. The
 gateway signs people in with [PoliNetwork Auth](https://auth.polinetwork.org) and lets
 through only people who hold the permission that app requires.
 
-The gateway is [oauth2-proxy](https://oauth2-proxy.github.io/oauth2-proxy/), deployed from
-`infrastructure/sso` in [polinetwork-cd](https://github.com/PoliNetworkOrg/polinetwork-cd).
-It replaces Cloudflare Access for HTTP apps. SSH to the node still goes through
+The gateway uses [oauth2-proxy](https://oauth2-proxy.github.io/oauth2-proxy/),
+planned in `infrastructure/sso` in
+[polinetwork-cd](https://github.com/PoliNetworkOrg/polinetwork-cd).
+It will replace Cloudflare Access for HTTP apps. SSH to the node still goes through
 Cloudflare Access for Infrastructure (see [Setup](/docs/infrastructure/getting-started/setup)).
 
 <Callout type="info" title="Apps with their own OIDC login">
@@ -29,8 +41,8 @@ sequenceDiagram
   participant P as oauth2-proxy (sso)
   participant A as auth.polinetwork.org
   participant K as App
-  B->>T: GET https://uptime.polinetwork.org/
-  T->>P: forwardAuth: /?allowed_groups=uptime:access
+  B->>T: GET https://myapp.polinetwork.org/
+  T->>P: forwardAuth: /?allowed_groups=myapp:access
   alt no session
     P-->>T: 302 to auth.polinetwork.org
     T-->>B: 302
@@ -69,7 +81,7 @@ it requests with the `polinetwork:identity` scope.
 
 - It checks **permissions**, never roles. The `groups` claim holds role keys and must not
   be used for access.
-- By convention, each app has its own `<app>:access` permission (e.g. `uptime:access`),
+- By convention, each app has its own `<app>:access` permission (e.g. `myapp:access`),
   granted to the roles that should use it. Granting a role a permission is done on Auth,
   not in Git.
 
@@ -98,8 +110,8 @@ it requests with the `polinetwork:identity` scope.
   in the cluster could call its Service directly. This matters most for apps whose own
   login is disabled.
 - **Public routes are explicit.** Only paths matched by an `Ingress` without the SSO
-  Middleware are public. An `Ingress` doesn't expose paths it doesn't match. The Uptime
-  Kuma example used a separate host, `status.polinetwork.org`, for its public routes.
+  Middleware are public. An `Ingress` doesn't expose paths it doesn't match (for example,
+  serving a public status page on a separate host from the protected internal dashboard).
 - **It fails closed.** If oauth2-proxy is down, protected apps return errors; they don't
   open up.
 - **The cookie is a bearer credential.** Browsers send it to every `*.polinetwork.org`
@@ -121,7 +133,7 @@ it requests with the `polinetwork:identity` scope.
 | oauth2-proxy Deployment, Service, Ingress, NetworkPolicy | `infrastructure/sso/` |
 | Client secret and cookie secret | Key Vault `kv-pn-infra`: `sso-oidc-client-secret`, `sso-cookie-secret` |
 | The *SSO Gateway* client | [auth.polinetwork.org/applications](https://auth.polinetwork.org/applications) |
-| Trusted forwarded headers | `infrastructure/traefik/traefik-service.yaml` |
-| Per-app Middleware (example) | `apps/uptime-kuma/middleware.yaml` |
+| Trusted forwarded headers | `infrastructure/traefik/traefik-service.yaml` (in `polinetwork-cd#34`) |
+| Per-app Middleware (planned pattern) | `apps/<namespace>/middleware.yaml` |
 
 To put an app behind the gateway, follow [Protect an App with SSO](/docs/infrastructure/Guides/protect-an-app-with-sso).

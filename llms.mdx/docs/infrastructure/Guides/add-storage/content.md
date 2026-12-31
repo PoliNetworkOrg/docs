@@ -12,8 +12,8 @@ There are two storage classes, one per data disk:
 
 | Storage class | Disk | Path on the node | Use it for |
 |---------------|------|------------------|------------|
-| `fast` | Premium SSD v2, 64 GB | `/srv/fast/volumes/<namespace>/<pvc>/` | Latency-sensitive databases (today: PostgreSQL and the Redis instances) |
-| `standard` (default) | Standard SSD, 128 GB | `/srv/standard/volumes/<namespace>/<pvc>/` | Everything else (today: InfluxDB, Prometheus, Grafana, Uptime Kuma) |
+| `fast` | Premium SSD v2, 64 GB | `/srv/fast/volumes/<namespace>/<pvc>/` | Latency-sensitive databases and status checks (today: PostgreSQL, `redis`, `bot-ts` Redis, Gatus) |
+| `standard` (default) | Standard SSD, 128 GB | `/srv/standard/volumes/<namespace>/<pvc>/` | Everything else (today: InfluxDB, Prometheus, Grafana, Vaultwarden, Live Audience, `admin` Redis; Defguard volumes are also kept while disabled) |
 
 <Callout type="important">
 

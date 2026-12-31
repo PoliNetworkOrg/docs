@@ -1,8 +1,6 @@
 # Monitoring (/docs/infrastructure/getting-started/k8s-basics/day-to-day/monitoring)
 
-## Monitoring [#monitoring]
-
-### Alerts [#alerts]
+## Alerts [#alerts]
 
 You usually don't have to go looking for problems: Prometheus evaluates alert
 rules and Alertmanager sends them to our **Telegram** alert chat (ask
@@ -17,17 +15,18 @@ repeat every hour, warnings every 12 hours. Among others, you get alerted when:
 
 The rules live in `apps/monitoring/prometheus/alert-rules.yml` in polinetwork-cd.
 
-### Dashboards [#dashboards]
+## Dashboards [#dashboards]
 
 - [Flux Web UI](https://flux.polinetwork.org): is every app in sync with Git? Why not?
 - [Grafana](https://monitoring.polinetwork.org): node and container metrics from Prometheus.
-- [Uptime Kuma](https://status.polinetwork.org): is each public website up?
+- [Gatus (public)](https://status.polinetwork.org): public status page.
+- [Gatus (internal)](https://uptime.polinetwork.org): internal uptime checks (requires the `it-member` role).
 
-### From the command line [#from-the-command-line]
+## From the command line [#from-the-command-line]
 
 [SSH into the node](/docs/infrastructure/getting-started/setup#cloudflare-warp--ssh), then run
 
-```
+```sh
 kubectl get pods -A
 ```
 

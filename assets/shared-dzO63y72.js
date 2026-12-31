@@ -1,0 +1,1 @@
+function e(e){return`/${e.replace(/^\//,``)}`}var t=`PoliNetwork Docs`,n=`/docs`,r={user:`polinetworkorg`,repo:`docs`,branch:`main`};export{e as i,n,r,t};

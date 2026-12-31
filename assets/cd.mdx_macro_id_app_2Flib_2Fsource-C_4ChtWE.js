@@ -1,4 +1,4 @@
-import{i as e}from"./rolldown-runtime-Dd_uD5pT.js";import{t}from"./jsx-runtime-DREnUpxT.js";var n=e(t()),r={title:`CD`},i=`## Continuous Delivery [#continuous-delivery]
+import{i as e}from"./rolldown-runtime-Dd_uD5pT.js";import{t}from"./jsx-runtime-DREnUpxT.js";var n=e(t()),r={title:`CD`,description:`How Flux automatically deploys manifests and updated container images to the K3s cluster.`},i=`## Continuous Delivery [#continuous-delivery]
 Each app repository builds its Docker image and publishes it to [GHCR](https://github.com/orgs/PoliNetworkOrg/packages) with the \`latest\` tag (see [CI](/docs/infrastructure/getting-started/pipelines/ci)).
 That's where the app pipeline stops: it doesn't touch the [polinetwork-cd](https://github.com/polinetworkorg/polinetwork-cd) repository.
 

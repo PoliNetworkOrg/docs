@@ -51,7 +51,7 @@ requests the corresponding role change from Auth. [Backend authentication](https
 and the shortener maps \`polinetcc:read\` and \`polinetcc:write\` to its local viewer and admin roles. API clients in an
 authenticated deployment send shortener-issued API tokens to the REST API. The shortener publishes its API
 documentation at \`/api\` and its OpenAPI schema at \`/openapi.json\`. [Shortener deployment notes](https://github.com/PoliNetworkOrg/polinet.cc/blob/main/AGENTS.md#deployment-and-other-repositories) ·
-[REST contract source](https://github.com/PoliNetworkOrg/polinet.cc/blob/main/src/lib/contract.ts)
+[REST contract source](https://github.com/PoliNetworkOrg/polinet.cc/blob/main/packages/contract/src/contract.ts)
 
 ## Example: a Freshman Telegram Hub link [#example-a-freshman-telegram-hub-link]
 
@@ -129,7 +129,7 @@ requests the corresponding role change from Auth. `,(0,n.jsx)(t.a,{href:`https:/
 and the shortener maps `,(0,n.jsx)(t.code,{children:`polinetcc:read`}),` and `,(0,n.jsx)(t.code,{children:`polinetcc:write`}),` to its local viewer and admin roles. API clients in an
 authenticated deployment send shortener-issued API tokens to the REST API. The shortener publishes its API
 documentation at `,(0,n.jsx)(t.code,{children:`/api`}),` and its OpenAPI schema at `,(0,n.jsx)(t.code,{children:`/openapi.json`}),`. `,(0,n.jsx)(t.a,{href:`https://github.com/PoliNetworkOrg/polinet.cc/blob/main/AGENTS.md#deployment-and-other-repositories`,children:`Shortener deployment notes`}),` ·
-`,(0,n.jsx)(t.a,{href:`https://github.com/PoliNetworkOrg/polinet.cc/blob/main/src/lib/contract.ts`,children:`REST contract source`})]}),`
+`,(0,n.jsx)(t.a,{href:`https://github.com/PoliNetworkOrg/polinet.cc/blob/main/packages/contract/src/contract.ts`,children:`REST contract source`})]}),`
 `,(0,n.jsx)(t.h2,{id:`example-a-freshman-telegram-hub-link`,children:`Example: a Freshman Telegram Hub link`}),`
 `,(0,n.jsxs)(t.ol,{children:[`
 `,(0,n.jsx)(t.li,{children:`The Telegram bot synchronizes group records and invite links into Backend.`}),`

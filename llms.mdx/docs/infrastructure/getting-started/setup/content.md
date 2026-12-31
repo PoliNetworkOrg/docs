@@ -12,9 +12,9 @@ SSH access to the node is restricted to the **IT Lead** group.
 ## How access works [#how-access-works]
 
 The K3s node `k3s01` lives at the private address `10.43.1.4`, inside the Azure
-VNet `vnet-k3s`. Its public IP is used only for outbound traffic: the Azure
-firewall (NSG) denies all inbound traffic. Nothing reaches the VM directly from
-the Internet:
+VNet `vnet-k3s`. The Azure firewall (NSG) denies all inbound traffic except
+WireGuard (`UDP 48726`); no HTTP or SSH traffic reaches the VM directly from the
+Internet:
 
 - websites reach the cluster through a **Cloudflare Tunnel** (an outbound connection
   opened by `cloudflared` pods running in the cluster);
@@ -59,7 +59,7 @@ The rest of the docs write `kubectl` and assume this alias.
 
 <Callout type="info">
 
-The possible values of ```<namespace>``` match the folders in
+The possible values of `<namespace>` match the folders in
 [`apps/`](https://github.com/polinetworkorg/polinetwork-cd/tree/main/apps) in the
 polinetwork-cd repository (e.g. `web`, `backend`, `postgres`). Run
 `kubectl get namespaces` to see them all.
@@ -83,7 +83,7 @@ resources.
 
 - Download and install the [Azure CLI](https://docs.microsoft.com/en-us/cli/azure/install-azure-cli?view=azure-cli-latest).
 
-- Run ```az login``` to login.
+- Run `az login` to log in.
 
 You don't need `az aks get-credentials` or `kubelogin` anymore: those were only
 needed for the old AKS cluster.
@@ -93,8 +93,9 @@ needed for the old AKS cluster.
 | URL | What | Who can log in |
 |-----|------|----------------|
 | [flux.polinetwork.org](https://flux.polinetwork.org) | Flux Web UI: sync status of every app, reconcile/suspend/resume | Users with `flux:access`, via auth.polinetwork.org (ask the [IT team](/docs/intro#contacts)) |
-| [monitoring.polinetwork.org](https://monitoring.polinetwork.org) | Grafana dashboards (Prometheus metrics) | Grafana accounts (ask the [IT team](/docs/intro#contacts)) |
-| [status.polinetwork.org](https://status.polinetwork.org) | Uptime Kuma status page | Public |
+| [monitoring.polinetwork.org](https://monitoring.polinetwork.org) | Grafana dashboards (Prometheus metrics) | PoliNetwork Auth (ask the [IT team](/docs/intro#contacts) for access) |
+| [uptime.polinetwork.org](https://uptime.polinetwork.org) | Gatus internal uptime dashboard | `it-member` role, via auth.polinetwork.org (ask the [IT team](/docs/intro#contacts)) |
+| [status.polinetwork.org](https://status.polinetwork.org) | Gatus public status page | Public |
 
 ## Port Forwarding [#port-forwarding]
 

@@ -46,8 +46,8 @@ Our organization leverages Terraform to manage our Azure cloud infrastructure fo
 
 To run terraform commands you need to have the right permissions and credentials.
 If you are not sure about your permissions, please contact the [IT team](/docs/intro#contacts)
-(but
-if you have to ask you probably shouldn't run `apply` yourself anyway).
+(but if you have to ask you
+probably shouldn't run `apply` yourself anyway).
 
 If you haven't yet set up the Azure CLI please refer to the [setup guide](/docs/infrastructure/getting-started/setup#azure-cli).
 
@@ -117,17 +117,18 @@ can only read the other's resources through data sources, never declare them.
 - **`environments/k3s`:** the production K3s platform. It defines:
   - the `k3s01` VM (Debian 13 ARM64) and its two data disks, `disk-k3s-fast`
     (Premium SSD v2, 64 GB) and `disk-k3s-standard` (Standard SSD, 128 GB);
-  - the network: `vnet-k3s` (`10.43.0.0/16`), an outbound-only public IP on the
-    VM, and an NSG that denies all inbound traffic;
+  - the network: `vnet-k3s` (`10.43.0.0/16`), a public IP on the VM, and an NSG
+    that denies all inbound traffic except WireGuard (`UDP 48726`);
   - the Key Vaults `kv-pn-apps` (application secrets) and `kv-pn-infra`
     (platform secrets);
   - the managed identities, including the one External Secrets uses through
     workload identity federation, and the public OIDC issuer the cluster's
     service-account tokens are verified against.
-- **`environments/legacy`:** everything from before the migration: the old AKS
-  cluster and its Kubernetes/Helm resources (ArgoCD, Longhorn, Kubernetes
-  Dashboard, MariaDB, ...), plus shared resources such as the resource group
-  `rg-polinetwork`, the backup storage account `polinetworkbackups` and the budgets.
+- **`environments/legacy`:** shared Azure resources predating the K3s migration
+  (`rg-polinetwork`, `kv-polinetwork`, the Terraform state storage account, the
+  backup storage account `polinetworkbackups`, and the budgets). The old AKS
+  cluster and its Kubernetes/Helm workloads (ArgoCD, Longhorn, Kubernetes
+  Dashboard, MariaDB) have been decommissioned and removed from this root.
 
 What runs *inside* the VM is not managed here: see [K3s Node](/docs/infrastructure/getting-started/cloud-infrastructure/k3s-node) and [Flux](/docs/infrastructure/getting-started/cloud-infrastructure/flux).
 
@@ -153,10 +154,10 @@ While the exact folder structure may vary, a typical layout looks like this:
 📁 polinetworkorg/terraform/
  ├─ 📁 environments/        # Root modules: run terraform here, with -chdir
  │   ├─ 📁 k3s/             # K3s node, network, Key Vaults, identities (k3s.tfstate)
- │   └─ 📁 legacy/          # Old AKS platform and shared resources (state.tfstate)
- ├─ 📁 modules/             # Modules used by the legacy root
- │   ├─ 📁 aks/             # Azure Kubernetes Service
- │   ├─ 📁 argocd/          # ArgoCD installation
+ │   └─ 📁 legacy/          # Shared Azure resources from before the K3s migration (state.tfstate)
+ ├─ 📁 modules/             # Reusable modules (legacy/unused modules remain in the repo)
+ │   ├─ 📁 aks/             # Old Azure Kubernetes Service module (unused)
+ │   ├─ 📁 argocd/          # Old ArgoCD module (unused)
  │   ├─ 📁 shared/          # Backup storage account, budgets
  │   ├─ 📁 storage/         # Azure Storage Account where the Terraform state is kept
  │   └─ [other modules]     # Additional modules for specific services
@@ -191,7 +192,7 @@ authorized users can perform these operations.
 ### Funding and Nonprofit Considerations [#funding-and-nonprofit-considerations]
 
 As a nonprofit organization, we benefit from a **Microsoft Azure Grant for Nonprofits**,
-which provides us with a budget of **€2000 per year**. This support helps offset
+which provides us with a budget of **$2,000 USD per year**. This support helps offset
 our cloud costs and underpins our commitment to maintaining a robust and scalable
 infrastructure.
 
@@ -203,8 +204,9 @@ we use Azure as our cloud provider.
 You can find more about our benefits [here](https://www.microsoft.com/en-us/nonprofits/azure).
 
 If you have access to the adminorg account (contact
-the [IT team](/docs/intro#contacts) if you need status information), you can check the current status of
-our Azure grant [here](https://www.microsoftazuresponsorships.com/).
+the [IT team](/docs/intro#contacts) if you need status information),
+you can check the current status of our Azure grant
+[here](https://www.microsoftazuresponsorships.com/).
 
 </Callout>
 
@@ -245,8 +247,9 @@ consistency and control.
    After your changes have been reviewed and approved, merge the pull request.
    The push to `stable` runs the plans again, then waits for a maintainer to
    approve the GitHub **`production`** environment (contact
-   the [IT team](/docs/intro#contacts) if you need an approval). Once approved, it applies
-   `k3s` first and `legacy` second. You don't run `terraform apply` yourself.
+   the [IT team](/docs/intro#contacts) if you need an approval).
+   Once approved, it applies `k3s` first and `legacy` second. You don't run
+   `terraform apply` yourself.
 
 6. **Drift Detection:**  
    A nightly **Drift workflow** runs to detect any discrepancies between the
@@ -282,10 +285,10 @@ Running Terraform at the repository root does nothing useful.
 
   <Callout type="danger">
 
-  If you ever happen to be as much as tempted of using `terraform destroy`, you
-  better be **SURE AS SHIT** about what you are doing. Never run it without
-  `-chdir`, and remember the K3s data disks have `prevent_destroy` for a reason. Make sure to review the
-  implications thoroughly before proceeding.
+  If you ever need to run `terraform destroy`, double-check every resource in the
+  plan and review the implications thoroughly before proceeding. Never run it
+  without `-chdir`, and remember the K3s data disks have `prevent_destroy` for a
+  reason.
   > *One does not simply destroy PoliNetwork with one command.*
 
   </Callout>

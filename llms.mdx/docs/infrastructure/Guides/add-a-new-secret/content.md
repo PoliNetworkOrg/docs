@@ -12,7 +12,7 @@ We have two Key Vaults, one per trust boundary:
 | Key Vault | `ClusterSecretStore` | Contains | Namespaces allowed to read it |
 |-----------|---------------------|----------|-------------------------------|
 | `kv-pn-apps` | `kv-pn-apps` | Application secrets (DB passwords, API keys, OAuth clients, ...) | The app namespaces listed in the store |
-| `kv-pn-infra` | `kv-pn-infra` | Platform secrets (tunnel token, Flux webhook token, backup key, ...) | `cloudflared`, `flux-system` |
+| `kv-pn-infra` | `kv-pn-infra` | Platform secrets (tunnel token, Flux webhook token, backup key, ...) | `cloudflared`, `defguard`, `flux-system`, `wg-portal` |
 
 ESO reads Key Vault through workload identity federation: no Azure password or
 key is stored in the cluster.

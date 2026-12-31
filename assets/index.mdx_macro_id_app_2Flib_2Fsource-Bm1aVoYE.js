@@ -1,4 +1,4 @@
-import{i as e}from"./rolldown-runtime-Dd_uD5pT.js";import{t}from"./jsx-runtime-DREnUpxT.js";var n=e(t()),r={title:`Archived Projects 🗃️`,description:`Collection of documentations for archived projects and repositories.`},i=`In this section, you will find documentations for archived projects and repositories.
+import{i as e}from"./rolldown-runtime-Dd_uD5pT.js";import{t}from"./jsx-runtime-DREnUpxT.js";var n=e(t()),r={title:`Archived Projects 🗃️`,description:`Collection of documentation for archived projects and repositories.`},i=`In this section, you will find documentation for archived projects and repositories.
 These projects are no longer actively maintained or have been deprecated. However,
 the documentation is preserved for reference purposes and can be valuable for
 understanding past developments and decisions.
@@ -20,12 +20,12 @@ and they might be removed in the future.
 Please don't report issues or PRs on this section, we are already busy as it is 🙃
 
 </Callout>
-`,a={contents:[{heading:void 0,content:`In this section, you will find documentations for archived projects and repositories.
+`,a={contents:[{heading:void 0,content:`In this section, you will find documentation for archived projects and repositories.
 These projects are no longer actively maintained or have been deprecated. However,
 the documentation is preserved for reference purposes and can be valuable for
 understanding past developments and decisions.`},{heading:void 0,content:`None of these documents are actively maintained. The information provided may be
 outdated or inaccurate.`},{heading:void 0,content:`Note that no modifications or updates will probably be made to these documents,
-and they might be removed in the future.`},{heading:void 0,content:`**THIS IS JUST A DOCUMENT DUMP**`},{heading:void 0,content:`Please don't report issues or PRs on this section, we are already busy as it is 🙃`}],headings:[]},o=[];function s(e){let t={p:`p`,strong:`strong`,...e.components},{Callout:r}=t;return r||l(`Callout`,!0),(0,n.jsxs)(n.Fragment,{children:[(0,n.jsx)(t.p,{children:`In this section, you will find documentations for archived projects and repositories.
+and they might be removed in the future.`},{heading:void 0,content:`**THIS IS JUST A DOCUMENT DUMP**`},{heading:void 0,content:`Please don't report issues or PRs on this section, we are already busy as it is 🙃`}],headings:[]},o=[];function s(e){let t={p:`p`,strong:`strong`,...e.components},{Callout:r}=t;return r||l(`Callout`,!0),(0,n.jsxs)(n.Fragment,{children:[(0,n.jsx)(t.p,{children:`In this section, you will find documentation for archived projects and repositories.
 These projects are no longer actively maintained or have been deprecated. However,
 the documentation is preserved for reference purposes and can be valuable for
 understanding past developments and decisions.`}),`

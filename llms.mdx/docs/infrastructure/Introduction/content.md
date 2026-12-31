@@ -1,4 +1,4 @@
-# Intro (/docs/infrastructure/Introduction)
+# Infrastructure Overview (/docs/infrastructure/Introduction)
 
 Let's discover **PoliNetwork's Infrastructure in less than 5 minutes**.
 
@@ -39,10 +39,11 @@ drops our dependency on AKS-specific add-ons (Azure CSI drivers, Longhorn, ArgoC
 
 <Callout type="note" title="Legacy AKS">
 
-The AKS cluster `aks-polinetwork` is still defined in the `environments/legacy`
-Terraform root, but no production workload runs on it anymore.
+The AKS cluster `aks-polinetwork` was decommissioned after the migration to K3s
+in October 2026 and removed from the `environments/legacy` Terraform root (which
+now keeps only shared Azure resources).
 If you find instructions mentioning `az aks get-credentials`, ArgoCD,
-`SecretProviderClass` or Longhorn (e.g. in old READMEs), they refer to the AKS setup.
+`SecretProviderClass` or Longhorn (e.g. in old READMEs), they refer to the old AKS setup.
 
 </Callout>
 

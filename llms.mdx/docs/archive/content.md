@@ -1,6 +1,6 @@
 # Archived Projects 🗃️ (/docs/archive)
 
-In this section, you will find documentations for archived projects and repositories.
+In this section, you will find documentation for archived projects and repositories.
 These projects are no longer actively maintained or have been deprecated. However,
 the documentation is preserved for reference purposes and can be valuable for
 understanding past developments and decisions.
