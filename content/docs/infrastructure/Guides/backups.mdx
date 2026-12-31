@@ -209,7 +209,7 @@ until docker exec pg-restore pg_isready -q -h 127.0.0.1; do sleep 1; done
 docker exec -i pg-restore psql -q -U postgres -d postgres \
   < restore/postgres-dumpall.sql 2> restore/staging-errors.log
 
-grep -E 'ERROR|FATAL' restore/staging-errors.log
+cat restore/staging-errors.log
 ```
 
 <Callout type="caution">
@@ -226,15 +226,16 @@ If you find unexpected errors and stop, remove the temporary container
 
 </Callout>
 
-Once you have verified the staging log, export the target database and remove the
-temporary container:
+Once you have verified the staging log, export the target database. The temporary
+container, with the volume holding the copied data, is removed only if the export succeeds:
 
 ```sh
-docker exec pg-restore pg_dump -U postgres --format=custom <database> > restore/<database>.dump
-
-# Also deletes the volume with the copied data
-docker rm -f -v pg-restore
+docker exec pg-restore pg_dump -U postgres --format=custom <database> > restore/<database>.dump \
+  && docker rm -f -v pg-restore
 ```
+
+If `pg_dump` fails, for example because the disk is full, the dump is incomplete: don't
+restore it. Fix the problem and run the export again.
 
 Then replace only that database. This stops at the first error, without touching the live
 data if the database is still in use:
@@ -254,7 +255,7 @@ ssh pnadmin@10.43.1.4 \
   "k3s kubectl exec -i -n postgres deploy/postgres -- sh -c 'psql --username=\"\$POSTGRES_USER\" --dbname=postgres'" \
   < restore/postgres-dumpall.sql 2> restore/errors.log
 
-grep ERROR restore/errors.log
+cat restore/errors.log
 ```
 
 <Callout type="caution">
@@ -278,7 +279,16 @@ restore needs the server running.
 
 ### 5. Start the apps again
 
-Scale the apps back up, check that they work with the restored data, then resume Flux:
+If you restored all of PostgreSQL, start `auth` first and wait until it is ready: the
+other apps sign people in through it. Skip this if you only restored Vaultwarden.
+
+```sh
+kubectl scale deployment/auth -n auth --replicas=1
+kubectl rollout status deployment/auth -n auth --timeout=5m
+```
+
+Then scale the other apps back up, check that they work with the restored data, and
+resume Flux:
 
 ```sh
 for ns in <namespaces>; do
@@ -290,9 +300,6 @@ for app in <kustomizations>; do
     --field-manager=flux-client-side-apply -p '{"spec":{"suspend":false}}'
 done
 ```
-
-If you restored all of PostgreSQL, start `auth` first: the other apps sign people in
-through it.
 
 ### Control plane
 
