@@ -24,3 +24,6 @@ jobs:
         run: pnpm run typecheck
       - name: Lint
         run: pnpm run lint
+      # Dependabot PRs don't get a preview, so this is the only build they go through before main
+      - name: Build
+        run: pnpm run build
