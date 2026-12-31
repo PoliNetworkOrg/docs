@@ -1,0 +1,36 @@
+# Docs: https://docs.github.com/code-security/dependabot/working-with-dependabot/dependabot-options-reference
+#
+# Security updates are turned on in the repository settings; this file only shapes how
+# they arrive. Every npm fix touches pnpm-lock.yaml, so with one PR per advisory each merge
+# conflicts with all the others. Grouping them gives a single PR that Dependabot keeps up to date.
+version: 2
+
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: daily
+      time: "06:00"
+      timezone: Europe/Rome
+    # 0 turns off routine version bumps for npm. Security updates ignore this limit.
+    open-pull-requests-limit: 0
+    groups:
+      npm-security:
+        applies-to: security-updates
+        patterns:
+          - "*"
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Europe/Rome
+    # Wait a week before proposing a new release, so a hijacked one has time to be noticed.
+    cooldown:
+      default-days: 7
+    groups:
+      github-actions:
+        patterns:
+          - "*"
