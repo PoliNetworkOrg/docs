@@ -1,5 +1,6 @@
 ---
 title: "Cloud Infrastructure"
+description: "How Terraform and PoliNetwork-CD work together to provision Azure resources and deploy apps."
 ---
 
 ## Overview
@@ -49,7 +50,7 @@ flowchart TD
 
 The **Terraform** repository is responsible for managing and provisioning cloud infrastructure. In simple terms, it defines and creates the resources needed for the infrastructure, such as:  
 
-- **Networks and subnets** (Virtual Network, outbound-only public IP, Network Security Group)
+- **Networks and subnets** (Virtual Network, public IP, Network Security Group denying all inbound traffic except WireGuard UDP 48726)
 - **Virtual machines** (the `k3s01` K3s node)
 - **Storage** (Managed Disks for the node, Blob Storage for backups and Terraform state)
 - **Security services** (Key Vaults, managed identities, workload identity federation)
@@ -91,17 +92,17 @@ In summary, **Terraform builds the foundation on which applications run**, while
 
 ### How a request reaches an app
 
-1. A visitor opens e.g. `https://api.polinetwork.org`. DNS points to Cloudflare.
+1. A visitor opens e.g. `https://admin.polinetwork.org`. DNS points to Cloudflare.
 2. Cloudflare sends the request through the `k3s01` tunnel to one of the two
    `cloudflared` pods in the cluster.
 3. `cloudflared` forwards it to **Traefik**, the K3s ingress controller.
 4. Traefik picks the app from the `Ingress` whose `host` matches, and forwards the
-   request to that app's `Service`. If the `Ingress` uses the SSO Middleware, Traefik
-   first asks the [SSO gateway](/docs/infrastructure/getting-started/cloud-infrastructure/sso)
-   whether the visitor is signed in and holds the app's permission.
+   request to that app's `Service`. If the `Ingress` uses an authentication Middleware
+   (such as a per-app `oauth2-proxy`, or the planned shared [SSO gateway](/docs/infrastructure/getting-started/cloud-infrastructure/sso)),
+   Traefik checks whether the visitor is signed in and authorized before forwarding.
 
-The VM never accepts inbound connections from the Internet: the tunnel is an
-outbound connection, and the VM's public IP is used only for outbound traffic.
+The VM denies all inbound traffic from the Internet except WireGuard (`UDP 48726`):
+HTTP and SSH traffic reach the cluster through the outbound Cloudflare Tunnel.
 
 <Cards>
   <Card

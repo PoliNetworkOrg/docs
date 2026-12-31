@@ -9,7 +9,7 @@ import { appName } from '@/lib/shared'
 export function meta() {
   return [
     { title: appName },
-    { name: 'description', content: 'La documentazione ufficiale di PoliNetwork' },
+    { name: 'description', content: 'The official technical documentation for PoliNetwork' },
   ]
 }
 

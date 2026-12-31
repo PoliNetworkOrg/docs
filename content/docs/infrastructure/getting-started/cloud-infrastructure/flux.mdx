@@ -65,14 +65,14 @@ that is not listed there does nothing.
 |-----------|--------------|
 | `security` | Admission policies (no host namespaces, no pods as `keyvault-reader`) |
 | `storage` | [local-path provisioner](https://github.com/rancher/local-path-provisioner) and the `fast` / `standard` storage classes |
-| `traefik` | Makes the bundled Traefik a `ClusterIP` service and trusts `X-Forwarded-*` from `cloudflared` |
-| `sso` | The [SSO gateway](/docs/infrastructure/getting-started/cloud-infrastructure/sso) (oauth2-proxy) for apps without their own login |
+| `traefik` | Makes the bundled Traefik a `ClusterIP` service |
 | `external-secrets` | [External Secrets Operator](https://external-secrets.io/), installed with Helm |
 | `secret-stores` | The `kv-pn-apps` and `kv-pn-infra` `ClusterSecretStore`s |
 | `cloudflared` | The Cloudflare Tunnel connector (2 replicas) |
 | `image-automation` | Detects new `latest` images on GHCR (see below) |
 | `node-exporter` | Node metrics for Prometheus |
 | `flux-web` | The Flux Web UI at [flux.polinetwork.org](https://flux.polinetwork.org) |
+| `wg-portal` | WireGuard Portal VPN (`vpn.polinetwork.org:48726/udp`; admin UI over VPN at `wg-portal.polinetwork.internal`) |
 
 ## Automatic image updates
 
@@ -112,9 +112,9 @@ image in the manifest, and you bump them with a PR.
 [flux.polinetwork.org](https://flux.polinetwork.org) shows every Kustomization,
 HelmRelease and ResourceSet, with its status, last applied revision and errors.
 You log in through [auth.polinetwork.org](https://auth.polinetwork.org); access
-is restricted to users with the `flux:access` permission (ask the
-[IT team](/docs/intro#contacts)). From the UI you can **reconcile** (sync now),
-**suspend** and **resume** any resource.
+is restricted to users with the `flux:access` permission (contact
+the [IT team](/docs/intro#contacts) to request access). From the UI
+you can **reconcile** (sync now), **suspend** and **resume** any resource.
 
 ### From the node
 

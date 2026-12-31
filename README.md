@@ -39,12 +39,21 @@ pnpm start
 ### Deployment
 
 This website is deployed using GitHub Pages. The deployment process is automated using GitHub Actions,
-and every pull request gets a preview deployment.
+and same-repository pull requests (excluding Dependabot) get a preview deployment.
+
+Previews are removed when the pull request is closed. A preview can stay online if the workflow fails
+or doesn't run: GitHub doesn't run it on pull requests with merge conflicts, and it skips the ones
+opened by Dependabot, which may still have an old preview. In these cases, delete the
+`PoliNetworkOrg/docs/pr/<number>` folder by hand from the `gh-pages` branch of
+[PoliNetworkOrg/preview](https://github.com/PoliNetworkOrg/preview). Then publish the change by running
+that repository's `Deploy previews and comment on PR` workflow, with `gh-pages` as `ref` and `v1` as `version`.
 
 ## Writing docs
 
 Pages live in `content/docs/` as `.mdx` files: the URL follows the file path
 (`content/docs/infrastructure/Guides/backups.mdx` is `/docs/infrastructure/Guides/backups`).
+Folders wrapped in parentheses (such as `(overview)`) are route groups and are omitted from
+the URL (`content/docs/(overview)/intro.mdx` is `/docs/intro`).
 
 - Every page needs a `title` in its front matter (and optionally a `description`): it is
   rendered as the page heading, so don't repeat it as a `#` heading.

@@ -1,5 +1,6 @@
 ---
 title: "Deploy a New App"
+description: "Step-by-step guide to deploying a new application to the K3s cluster with Flux."
 ---
 
 ## Introduction
@@ -232,8 +233,11 @@ spec:
 Cloudflare terminates HTTPS, so the `Ingress` only needs the plain `web` entrypoint:
 no certificates in the cluster.
 
-If only some people should open the app and it has no login of its own, put it behind the
-SSO gateway: see [Protect an App with SSO](/docs/infrastructure/Guides/protect-an-app-with-sso).
+If only some people should open the app and it has no login of its own, use a
+per-app `oauth2-proxy` (see `apps/gatus/` in `polinetwork-cd` for the current
+pattern); a shared SSO gateway is planned in
+[`polinetwork-cd#34`](https://github.com/PoliNetworkOrg/polinetwork-cd/pull/34)
+(see [Protect an App with SSO](/docs/infrastructure/Guides/protect-an-app-with-sso)).
 
 ## Automatic image updates
 Flux can redeploy the app every time a new `latest` image is published, pinning the
